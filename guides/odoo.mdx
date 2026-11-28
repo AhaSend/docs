@@ -250,7 +250,7 @@ In AhaSend, [add a domain](/domains) for your mailings and verify its DNS record
 
 ### Connect Email Marketing
 
-1. In Odoo, go to **Settings → Email Marketing**. In the **Send through AhaSend** setting, fill in **Marketing domain**.
+1. In Odoo, go to **Settings → Email Marketing**. In the **Email Marketing through AhaSend** setting, fill in **Marketing domain**.
 2. Click **Connect Email Marketing** and confirm.
 
 Odoo then:
@@ -282,7 +282,7 @@ When you click **Send** or **Schedule**, Odoo asks AhaSend how the marketing dom
 
 Odoo adds its own unsubscribe link and one-click unsubscribe headers to every mailing. AhaSend [keeps those headers](/campaigns/unsubscribe#can-i-use-my-own-list-unsubscribe-header) when the link is an `https://` address, so run Odoo on `https://`. Odoo then handles each unsubscribe itself, with the mailing list or its blacklist.
 
-When Odoo's address does not start with `https://`, AhaSend replaces the headers with its own link, and the **Send through AhaSend** setting shows a warning. A recipient who uses that link is suppressed in AhaSend for the marketing domain. With delivery tracking connected, Odoo puts the address on its blacklist as well.
+When Odoo's address does not start with `https://`, AhaSend replaces the headers with its own link, and the **Email Marketing through AhaSend** setting shows a warning. A recipient who uses that link is suppressed in AhaSend for the marketing domain. With delivery tracking connected, Odoo puts the address on its blacklist as well.
 
 ### Mailing statistics
 
@@ -300,7 +300,7 @@ With the sandbox module, a neutralized copy sends its email to the AhaSend [sand
 
 In the **production** database, in the **AhaSend test copies** box, click **Create sandbox credential**. Odoo creates an SMTP credential in sandbox mode named _Odoo test copies (your database)_, limited to the sending domain when one is set, and stores its username and password. The button is safe to click: it changes nothing about how this database delivers its email.
 
-To use a credential you created in the dashboard instead, create an [SMTP credential](/smtp/credentials) with **Sandbox** turned on, and fill in its username and password in the same box.
+To use a credential you created in the dashboard instead, create an [SMTP credential](/smtp/credentials) with **Sandbox** turned on. Turn on Odoo's developer mode and fill in its username and password under **Manual credential setup** in the same box.
 
 AhaSend never delivers email sent with a sandbox credential, so it cannot send real email, also when a database dump with it ends up elsewhere.
 
@@ -321,7 +321,7 @@ Use the copy as usual. Its email shows up in the dashboard as sandbox messages, 
 
 Odoo turns off the scheduled actions of a neutralized copy, also the one that sends the email queue. Email that Odoo sends at once, such as a message you post on a record, reaches the sandbox right away. Email that waits in the queue goes out when you run **Mail: Email Queue Manager** by hand.
 
-A copy that was neutralized before the credential was set keeps Odoo's own neutralization: it sends nothing. To use the sandbox there, fill in the credential in the copy's **AhaSend test copies** box and click **Use the AhaSend sandbox**.
+A copy that was neutralized before the credential was set keeps Odoo's own neutralization: it sends nothing. To use the sandbox there, turn on developer mode in the copy, fill in the credential under **Manual credential setup** in its **AhaSend test copies** box and click **Use the AhaSend sandbox**.
 
 ## Troubleshooting
 
@@ -342,7 +342,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
     Check that the MX record of the inbound domain points to `mx.ahasend.com`, that the inbound domain is in your AhaSend account, and that Odoo's **Alias Domain** is the same domain. Check that the route is enabled and that your message data retention is 1 day or more. A sender who gets a bounce with code `556` wrote to a domain that is not in any AhaSend account; see [what AhaSend rejects](/integrations/routing).
   </Accordion>
   <Accordion title="A copy still sends nothing">
-    The sandbox server is only added when the production database held a sandbox credential at the time of the copy. Fill in the credential in the copy and click **Use the AhaSend sandbox**.
+    The sandbox server is only added when the production database held a sandbox credential at the time of the copy. Turn on developer mode in the copy, fill in the credential under **Manual credential setup** and click **Use the AhaSend sandbox**.
   </Accordion>
   <Accordion title="The emails of a mailing fail with 'not authorized to send'">
     The **Send From** address of the mailing is not on the marketing domain. The SMTP credential of Email Marketing can only send from that domain, so AhaSend refuses each recipient with `authz_id '...' is not authorized to send as tenant '...' or from this domain`; see [scoped credentials](/security/scoped-credentials). Change **Send From** to an address on the marketing domain and retry the failed emails.
