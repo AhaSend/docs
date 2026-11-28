@@ -26,7 +26,7 @@ The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. O
 | *Email Marketing through AhaSend* (`mass_mailing_ahasend`) | Sends the mailings of Odoo's Email Marketing from a marketing domain of their own, apart from your other email. |
 | *AhaSend sandbox for test copies* (`mail_sandbox_ahasend`) | Neutralized copies of your database send their email to the AhaSend sandbox, where you can read it. Nothing is delivered. |
 
-Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings and sets up sending in one click. The modules are licensed under AGPL-3.0 and work with Odoo 18.0 and 19.0. Delivery tracking builds on the [`mail_tracking`](https://github.com/OCA/mail/tree/19.0/mail_tracking) module of the Odoo Community Association (OCA).
+Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings and sets up sending in one click. The modules are licensed under AGPL-3.0 and work with Odoo 18.0 and 19.0. The source code is on GitHub: [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Delivery tracking builds on the [`mail_tracking`](https://github.com/OCA/mail/tree/19.0/mail_tracking) module of the Odoo Community Association (OCA).
 
 ## Prerequisites
 
@@ -58,7 +58,6 @@ The modules use the [Management API](/api-reference) to set themselves up in you
 | Inbound email | `routes:write:all` | **Connect inbound email** |
 | | `routes:delete:all` | **Disconnect inbound email** |
 | Email Marketing | `domains:read` | **Connect Email Marketing**, **Check the domain in AhaSend**, and the check when you send a mailing |
-| | `domains:write` | **Connect Email Marketing**, when the domain is not set to Marketing yet |
 | | `smtp-credentials:write:all` | **Connect Email Marketing** |
 | | `smtp-credentials:delete:all` | **Disconnect Email Marketing** |
 | Test copies | `smtp-credentials:write:all` | **Create sandbox credential** |
@@ -242,7 +241,7 @@ AhaSend sends transactional and marketing email apart from each other: each send
 
 ### Prepare a marketing domain
 
-In AhaSend, [add a domain](/domains) for your mailings and verify its DNS records. Use a subdomain that sends nothing else, such as `news.example.com`.
+In AhaSend, [add a domain](/domains) for your mailings, verify its DNS records and set its [sending type](/domains#sending-type) to Marketing. Odoo does not change the sending type for you: it only connects a domain that you set to Marketing yourself. Use a subdomain that sends nothing else, such as `news.example.com`.
 
 <Warning>
   Do not use the domain of your other Odoo email. Every email from a Marketing domain goes out as marketing email, with unsubscribe headers. Odoo refuses the domain of a company's email address, an alias domain, the **Sending domain** of the AhaSend settings and a domain that another outgoing mail server sends from.
@@ -251,17 +250,16 @@ In AhaSend, [add a domain](/domains) for your mailings and verify its DNS record
 ### Connect Email Marketing
 
 1. In Odoo, go to **Settings → Email Marketing**. In the **Email Marketing through AhaSend** setting, fill in **Marketing domain**.
-2. Click **Connect Email Marketing** and confirm.
+2. Click **Connect Email Marketing**.
 
 Odoo then:
 
-- checks that the domain is in your account, verified and not [paused](/domains#why-is-sending-paused-on-my-domain);
-- sets its sending type to Marketing, when it is not yet;
+- checks that the domain is in your account, verified, set to Marketing and not [paused](/domains#why-is-sending-paused-on-my-domain);
 - creates an SMTP credential named _Odoo Email Marketing (your database)_ that can only send from that domain;
 - adds the outgoing mail server **AhaSend marketing** and makes it the **Dedicated Server** of Email Marketing;
 - fills in **Send from**, the sender of new mailings: the name of your company, with the first part of its email address on the marketing domain. Change it to any address on that domain.
 
-Wait a few minutes before you send the first mailing: a new SMTP credential can take up to 2 minutes to work, and a change of the sending type up to five. While AhaSend still refuses the new login, Odoo stops the mailing when you send it and tells you to try again.
+Odoo refuses a domain that is set to Transactional and tells you to change it in AhaSend first. Wait a few minutes before you send the first mailing: a new SMTP credential can take up to 2 minutes to work, and a change of the sending type up to five. While AhaSend still refuses the new login, Odoo stops the mailing when you send it and tells you to try again.
 
 **Check the domain in AhaSend** shows whether the domain is still verified, set to Marketing and not paused.
 
@@ -330,7 +328,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
     **Connect tracking** and **Connect inbound email** refuse an Odoo URL that does not start with `https://`, such as `http://localhost:8069`. Set **Odoo URL** to the address where AhaSend reaches your Odoo from the internet. To test on your own computer, a tunnel such as [ngrok](https://ngrok.com) gives you a temporary `https://` address.
   </Accordion>
   <Accordion title="A button fails with an AhaSend error">
-    Check the account ID and that the API key has the scopes in [Create an API key](#create-an-api-key). **Send through AhaSend** needs `smtp-credentials:write:all`, the Disconnect buttons need the delete scopes, **Sync from AhaSend** needs `accounts:read`, and **Connect Email Marketing** needs `domains:write` when the domain is not set to Marketing yet.
+    Check the account ID and that the API key has the scopes in [Create an API key](#create-an-api-key). **Send through AhaSend** needs `smtp-credentials:write:all`, the Disconnect buttons need the delete scopes, and **Sync from AhaSend** needs `accounts:read`.
   </Accordion>
   <Accordion title="Sending fails with 535 AUTH invalid">
     AhaSend does not accept the SMTP login. Right after **Send through AhaSend** or **Connect Email Marketing** this is expected: a new SMTP credential can take up to 2 minutes to work. Retry the failed emails then. When it stays this way, the credential was deleted in AhaSend: disconnect and connect again.
@@ -354,6 +352,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
 
 ## Related guides
 
+- The modules on GitHub: [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend).
 - [SMTP settings](/smtp), [SMTP credentials](/smtp/credentials) and [domain setup](/domains).
 - [Webhooks](/integrations/webhooks), [webhook events](/api-reference/webhooks) and [API key scopes](/api-reference/scopes).
 - [Inbound routing](/integrations/routing) and [sandbox mode](/send-api/sandbox).
