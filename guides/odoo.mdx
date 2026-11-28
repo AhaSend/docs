@@ -1,13 +1,15 @@
 ---
-title: "Connect Odoo to AhaSend: Tracking, Inbound Email and Test Copies"
+title: "Send Odoo Email with the AhaSend Modules"
 sidebarTitle: "Odoo"
-description: "Send Odoo email through AhaSend, see deliveries, bounces, opens and clicks in Odoo, receive alias email by webhook and send test copies to the sandbox."
+description: "Send Odoo email through AhaSend: delivery tracking in Odoo, alias email by webhook, mailings from a marketing domain and test copies in the sandbox."
 keywords:
   - "odoo email tracking"
   - "odoo smtp"
   - "odoo inbound email"
+  - "odoo email marketing"
   - "odoo neutralize"
   - "mail_tracking_ahasend"
+  - "mass_mailing_ahasend"
   - "odoo webhooks"
 ---
 
@@ -15,12 +17,13 @@ keywords:
   The Odoo modules for AhaSend are not released yet. To test them, email [support@ahasend.com](mailto:support@ahasend.com) and we give you access to the repository.
 </Warning>
 
-The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. Odoo sends its email through AhaSend SMTP, and the modules add three features you can install one by one:
+The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. Odoo sends its email through AhaSend SMTP, and the modules add four features you can install one by one:
 
 | Module | Feature |
 | --- | --- |
 | *Mail tracking for AhaSend* (`mail_tracking_ahasend`) | Shows in Odoo what happened to every email: delivered, deferred, bounced, opened or clicked. |
 | *Inbound email for AhaSend* (`mail_inbound_ahasend`) | AhaSend posts email for Odoo's aliases to Odoo within seconds, without a mail server for Odoo to poll. |
+| *Email Marketing through AhaSend* (`mass_mailing_ahasend`) | Sends the mailings of Odoo's Email Marketing from a marketing domain of their own, apart from your other email. |
 | *AhaSend sandbox for test copies* (`mail_sandbox_ahasend`) | Neutralized copies of your database send their email to the AhaSend sandbox, where you can read it. Nothing is delivered. |
 
 Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings. The modules are licensed under AGPL-3.0 and work with Odoo 18.0 and 19.0. Delivery tracking builds on the [`mail_tracking`](https://github.com/OCA/mail/tree/19.0/mail_tracking) module of the Odoo Community Association (OCA).
@@ -31,6 +34,7 @@ Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings. 
 - A [verified sending domain](/domains) in AhaSend
 - An [SMTP credential](/smtp/credentials) for that domain
 - For delivery tracking and inbound email: an address where AhaSend can reach your Odoo over `https://`, such as `https://odoo.example.com`
+- For Email Marketing: a second verified domain that only sends your mailings, such as `news.example.com`
 
 ## Send Odoo's email through AhaSend
 
@@ -66,7 +70,7 @@ The From address of every email must be on your verified sending domain. See [SM
 
 1. Download the branch that matches your Odoo version (`19.0` or `18.0`) of [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Until the release, the repository is open to testers only: see the note at the top of this page. For delivery tracking, also download the same branch of [OCA/mail](https://github.com/OCA/mail), which holds `mail_tracking`.
 2. Add the folders to the `addons_path` of your Odoo server and restart Odoo.
-3. In Odoo, go to **Apps**, click **Update Apps List** and search for **AhaSend**. Install the features you want: **Mail tracking for AhaSend**, **Inbound email for AhaSend** and **AhaSend sandbox for test copies**.
+3. In Odoo, go to **Apps**, click **Update Apps List** and search for **AhaSend**. Install the features you want: **Mail tracking for AhaSend**, **Inbound email for AhaSend**, **Email Marketing through AhaSend** and **AhaSend sandbox for test copies**.
 
 ## Create an API key
 
@@ -81,6 +85,10 @@ The modules use the [Management API](/api-reference) to set themselves up in you
 | | `suppressions:read`, `suppressions:write`, `suppressions:delete` | The suppression buttons on a contact |
 | Inbound email | `routes:write:all` | **Connect inbound email** |
 | | `routes:delete:all` | **Disconnect inbound email** |
+| Email Marketing | `domains:read` | **Connect Email Marketing**, **Check the domain in AhaSend**, and the check when you send a mailing |
+| | `domains:write` | **Connect Email Marketing**, when the domain is not set to Marketing yet |
+| | `smtp-credentials:write:all` | **Connect Email Marketing** |
+| | `smtp-credentials:delete:all` | **Disconnect Email Marketing** |
 | Test copies | `smtp-credentials:write:all` | **Create sandbox credential** |
 
 The route and SMTP credential scopes also work for one domain, such as `routes:write:{domain}` for your inbound domain. Copy the key's secret right away, together with your account ID. See [API authentication](/api-reference/authentication).
@@ -93,25 +101,25 @@ The route and SMTP credential scopes also work for one domain, such as `routes:w
 
 <Steps>
   <Step title="Open the AhaSend settings">
-    In Odoo, go to **Settings → General Settings**. Scroll to the **AhaSend** section, below **Emails**, and turn on **Account**.
+    In Odoo, go to **Settings → General Settings → Emails** and turn on **Use AhaSend**.
   </Step>
   <Step title="Fill in your account">
     - **Account ID**: your AhaSend account ID.
     - **Secret key**: the API key's secret.
-    - **Sending domain** (optional): limits the modules to one sending domain. The tracking webhook, the sandbox credential and the suppression buttons then only cover that domain. Leave it empty for all domains of your account.
-    - **Odoo URL**: the public `https://` address of your Odoo, where AhaSend sends tracking events and inbound email. It is filled in with Odoo's base URL; change it when AhaSend must reach Odoo on another address. A warning shows when the address does not start with `https://`.
+    - **Sending domain** (optional): limits the modules to one sending domain. The tracking webhook and the sandbox credential then only cover that domain, plus the marketing domain when you connect Email Marketing. The suppression buttons only cover the sending domain. Leave it empty for all domains of your account.
+    - **Odoo URL**: the public `https://` address of your Odoo, where AhaSend sends tracking events and inbound email. Odoo uses its own base URL and hides this field while that is an `https://` address. Otherwise, fill in the address where AhaSend reaches your Odoo.
 
-    Click **Save**. The boxes of the installed features appear below **Account**.
+    Click **Save**. The settings of the installed features appear next to **Use AhaSend**: **AhaSend delivery tracking**, **AhaSend inbound email** and **AhaSend test copies**. Email Marketing has its own settings, under **Settings → Email Marketing**.
   </Step>
 </Steps>
 
-While tracking or inbound email is connected, Odoo does not let you turn **Account** off: disconnect them first, so that no webhook or route stays active in your AhaSend account.
+While tracking, inbound email or Email Marketing is connected, Odoo does not let you turn **Use AhaSend** off: disconnect them first, so that no webhook, route or credential stays active in your AhaSend account.
 
 ## Delivery tracking
 
 ### Connect tracking
 
-In the **Delivery tracking** box, click **Connect tracking**. Odoo creates a webhook named _Odoo mail tracking (your database)_ in AhaSend with the message events, and stores its signing secret. The box then shows **Connected**, and the webhook appears on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks) of the dashboard.
+In the **AhaSend delivery tracking** box, click **Connect tracking**. Odoo creates a webhook named _Odoo mail tracking (your database)_ in AhaSend with the message events and the Suppression Created event, and stores its signing secret. The box then shows **Connected**, and the webhook appears on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks) of the dashboard.
 
 **Disconnect tracking** deletes the webhook again. Odoo then stops receiving tracking events; the contact buttons keep working, since they only need the API key.
 
@@ -141,11 +149,13 @@ The module turns AhaSend's [message events](/api-reference/webhooks) into the st
 
 Odoo links each event to its email by the Message-ID header and the recipient address, so events for mail that another system sent are ignored. Opens and clicks that AhaSend detects as bots are ignored too. An event that arrives late never moves a status backwards: a late delivery event does not turn an opened email back into delivered.
 
+A recipient who unsubscribes with an AhaSend [unsubscribe link](/campaigns/unsubscribe), or who reports an email as spam, is [suppressed](/bounces) by AhaSend for the sending domain. Odoo gets the [`suppression.created`](/api-reference/webhooks/suppression-created) event for it and puts the address on its blacklist, so the mailings of Email Marketing skip the address too.
+
 ### Sync from AhaSend
 
-When Odoo missed webhook events, for example while it was down, click **Sync from AhaSend** in the **Delivery tracking** box. Odoo fetches the current status of every email of the last 2 days that is still sent, deferred or delivered, and shows how many got a new status.
+When Odoo missed webhook events, for example while it was down, click **Sync from AhaSend** in the **AhaSend delivery tracking** box. Odoo fetches the current status of every email of the last 2 days that is still sent, deferred or delivered, and shows how many got a new status.
 
-The sync goes back no further than AhaSend keeps your messages: with a [retention](/retention) of 1 day, it checks the last day. With a message data retention of 0 days there is nothing to sync, and Odoo says so.
+The sync goes back no further than AhaSend keeps the metadata of your messages: with a message metadata [retention](/retention) of 1 day, it checks the last day. How long AhaSend keeps the content of your messages does not matter. When your account has more email than one run can check, Odoo keeps what it found and tells you to run the sync again.
 
 ### Check a single email
 
@@ -156,17 +166,17 @@ An administrator can click **Check AhaSend** on a tracking record to fetch the s
 On a contact, administrators see three AhaSend buttons next to **Email bounced**:
 
 - **Check suppression** marks the contact as bounced when AhaSend [suppresses](/bounces) the address, and removes the mark when it no longer does.
-- **Suppress** adds the address to your AhaSend suppressions.
+- **Suppress** adds the address to your AhaSend suppressions for 365 days.
 - **Remove suppression** removes it again.
 
 With a **Sending domain** set, these buttons only look at suppressions for that domain.
 
 ### Create the webhook yourself
 
-To create the webhook in the dashboard instead of with **Connect tracking**, turn on Odoo's developer mode. The **Delivery tracking** box then shows a **Manual webhook setup** section.
+To create the webhook in the dashboard instead of with **Connect tracking**, turn on Odoo's developer mode. The **AhaSend delivery tracking** box then shows a **Manual webhook setup** section.
 
 1. Copy the **Endpoint URL**. It has the form `https://odoo.example.com/mail/tracking/ahasend/<database>`.
-2. In the dashboard, [create a webhook](/integrations/webhooks#creating-webhooks) with that endpoint URL. Send all events, or at least the message events: Odoo ignores the other events.
+2. In the dashboard, [create a webhook](/integrations/webhooks#creating-webhooks) with that endpoint URL. Send all events, or at least the message events and **Suppression Created**: Odoo ignores the other events.
 3. Copy the webhook's secret into **Webhook secret** in Odoo and save.
 
 ## Inbound email
@@ -188,7 +198,7 @@ AhaSend receives the email of every address on the domain, so use a subdomain th
 
 ### Connect inbound email
 
-1. In the **Inbound email** box, check **Inbound domain**. It is filled in with Odoo's alias domain and must be the subdomain from the previous step.
+1. In the **AhaSend inbound email** box, check **Inbound domain**. It is filled in with Odoo's alias domain and must be the subdomain from the previous step.
 2. Click **Connect inbound email**. Odoo creates a route named _Odoo inbound email (your database)_ in AhaSend for `*@` the inbound domain, with attachments and headers, and one delivery per email. The box then shows **Connected**.
 3. Send an email to one of Odoo's aliases. It shows up in Odoo within seconds.
 
@@ -200,11 +210,65 @@ An email that matches no alias and no existing record is dropped and logged, as 
 
 ### Create the route yourself
 
-To create the route in the dashboard instead, turn on developer mode. The **Inbound email** box then shows a **Manual route setup** section.
+To create the route in the dashboard instead, turn on developer mode. The **AhaSend inbound email** box then shows a **Manual route setup** section.
 
 1. Copy the **Endpoint URL**. It has the form `https://odoo.example.com/mail/inbound/ahasend/<database>`.
 2. [Create a route](/integrations/routing) with that endpoint URL and the recipient `*@odoo.example.com`. Turn on attachments, headers and grouping by Message-ID, and leave reply stripping off.
 3. Copy the route's secret into **Route secret** in Odoo and save.
+
+## Email Marketing
+
+AhaSend sends transactional and marketing email apart from each other: each sending domain has a [sending type](/domains#sending-type), Transactional or Marketing. With the Email Marketing module, the mailings of Odoo's Email Marketing go out from a marketing domain of their own, and your other Odoo email stays on the domain it uses today. A large mailing then does not hold up your invoices and password resets.
+
+### Prepare a marketing domain
+
+In AhaSend, [add a domain](/domains) for your mailings and verify its DNS records. Use a subdomain that sends nothing else, such as `news.example.com`.
+
+<Warning>
+  Do not use the domain of your other Odoo email. Every email from a Marketing domain goes out as marketing email, with unsubscribe headers. Odoo refuses the domain of a company's email address, an alias domain and the **Sending domain** of the AhaSend settings.
+</Warning>
+
+### Connect Email Marketing
+
+1. In Odoo, go to **Settings → Email Marketing**. In the **Send through AhaSend** setting, fill in **Marketing domain**.
+2. Click **Connect Email Marketing** and confirm.
+
+Odoo then:
+
+- checks that the domain is in your account, verified and not [paused](/domains#why-is-sending-paused-on-my-domain);
+- sets its sending type to Marketing, when it is not yet;
+- creates an SMTP credential named _Odoo Email Marketing (your database)_ that can only send from that domain;
+- adds the outgoing mail server **AhaSend marketing** and makes it the **Dedicated Server** of Email Marketing;
+- fills in **Send from**, the sender of new mailings: the name of your company, with the first part of its email address on the marketing domain. Change it to any address on that domain.
+
+Wait a few minutes before you send the first mailing: a new SMTP credential can take up to 2 minutes to work, and a change of the sending type up to five.
+
+**Check the domain in AhaSend** shows whether the domain is still verified, set to Marketing and not paused.
+
+**Disconnect Email Marketing** deletes the SMTP credential in AhaSend and the mail server in Odoo. Mailings that are not sent yet then go out through your other mail servers. The domain keeps the sending type Marketing.
+
+### Send a mailing
+
+Create a mailing as usual. It uses the **AhaSend marketing** mail server, and **Send From** on its **Settings** tab is your marketing sender. Mailings count towards your [daily marketing limit](/campaigns/marketing-limit).
+
+A mailing shows a warning when:
+
+- its **Send From** address is not on the marketing domain. AhaSend refuses the email of such a mailing, since the credential can only send from that domain;
+- it has no mail server, like a draft from before you connected. Click **Use the AhaSend marketing server** in the warning.
+
+When you click **Send** or **Schedule**, Odoo asks AhaSend how the marketing domain is set. It stops the mailing when the domain is set to Transactional, when AhaSend paused it, or when it is no longer in your account. When AhaSend cannot be reached, the mailing goes ahead.
+
+### Unsubscribes
+
+Odoo adds its own unsubscribe link and one-click unsubscribe headers to every mailing. AhaSend [keeps those headers](/campaigns/unsubscribe#can-i-use-my-own-list-unsubscribe-header) when the link is an `https://` address, so run Odoo on `https://`. Odoo then handles each unsubscribe itself, with the mailing list or its blacklist.
+
+When Odoo's address does not start with `https://`, AhaSend replaces the headers with its own link, and the **Send through AhaSend** setting shows a warning. A recipient who uses that link is suppressed in AhaSend for the marketing domain. With delivery tracking connected, Odoo puts the address on its blacklist as well.
+
+### Mailing statistics
+
+AhaSend handles the bounces of your email. To see bounces and opens in the statistics of a mailing, install delivery tracking and [connect it](#connect-tracking). The OCA module [`mail_tracking_mass_mailing`](https://github.com/OCA/mail/tree/19.0/mail_tracking_mass_mailing) links the events to the mailing. It is in the same repository as `mail_tracking`, and installs itself next to Email Marketing when it is in the addons path.
+
+With a **Sending domain** set in the AhaSend settings, the tracking webhook is limited to that domain. Connecting Email Marketing adds the marketing domain to the webhook.
 
 ## Test copies
 
@@ -214,11 +278,13 @@ With the sandbox module, a neutralized copy sends its email to the AhaSend [sand
 
 ### Create the sandbox credential
 
-In the **production** database, in the **Test copies** box, click **Create sandbox credential**. Odoo creates an SMTP credential in sandbox mode named _Odoo test copies (your database)_, limited to the sending domain when one is set, and stores its username and password.
+In the **production** database, in the **AhaSend test copies** box, click **Create sandbox credential**. Odoo creates an SMTP credential in sandbox mode named _Odoo test copies (your database)_, limited to the sending domain when one is set, and stores its username and password.
 
 To use a credential you created in the dashboard instead, create an [SMTP credential](/smtp/credentials) with **Sandbox** turned on, and fill in its username and password in the same box.
 
 AhaSend never delivers email sent with a sandbox credential, so it cannot send real email, also when a database dump with it ends up elsewhere.
+
+To send all email of a database that is not a copy to the sandbox too, for example to test before a go-live, set **Sandbox mode** to **Always** in the same box. Odoo then sends every email through the **AhaSend sandbox** mail server, and nothing is delivered. Set it back to **Automatic** to deliver email again.
 
 **Disconnect test copies** removes the username and password from Odoo. Copies made after that send no email at all, as with Odoo's own neutralization. The credential stays in your AhaSend account, where you can delete it.
 
@@ -233,7 +299,9 @@ Neutralize the copy as usual, for example with `odoo-bin neutralize`. The neutra
 
 Use the copy as usual. Its email shows up in the dashboard as sandbox messages, and nothing reaches the recipients.
 
-A copy that was neutralized before the credential was set keeps Odoo's own neutralization: it sends nothing. To use the sandbox there, fill in the credential in the copy's **Test copies** box and click **Use the AhaSend sandbox**.
+Odoo turns off the scheduled actions of a neutralized copy, also the one that sends the email queue. Email that Odoo sends at once, such as a message you post on a record, reaches the sandbox right away. Email that waits in the queue goes out when you run **Mail: Email Queue Manager** by hand.
+
+A copy that was neutralized before the credential was set keeps Odoo's own neutralization: it sends nothing. To use the sandbox there, fill in the credential in the copy's **AhaSend test copies** box and click **Use the AhaSend sandbox**.
 
 ## Troubleshooting
 
@@ -242,7 +310,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
     **Connect tracking** and **Connect inbound email** refuse an Odoo URL that does not start with `https://`, such as `http://localhost:8069`. Set **Odoo URL** to the address where AhaSend reaches your Odoo from the internet. To test on your own computer, a tunnel such as [ngrok](https://ngrok.com) gives you a temporary `https://` address.
   </Accordion>
   <Accordion title="A button fails with an AhaSend error">
-    Check the account ID and that the API key has the scopes in [Create an API key](#create-an-api-key). The Disconnect buttons need the delete scopes, and **Sync from AhaSend** needs `accounts:read`.
+    Check the account ID and that the API key has the scopes in [Create an API key](#create-an-api-key). The Disconnect buttons need the delete scopes, **Sync from AhaSend** needs `accounts:read`, and **Connect Email Marketing** needs `domains:write` when the domain is not set to Marketing yet.
   </Accordion>
   <Accordion title="Emails stay on Sent">
     Check that the webhook exists and is enabled on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks), and that its endpoint URL reaches your Odoo. Odoo answers `401` when the signature does not match the webhook secret: click **Disconnect tracking** and **Connect tracking** again to store a fresh secret. AhaSend disables a webhook after more than 100 consecutive failed attempts. Click **Sync from AhaSend** to update the emails that were sent in the meantime.
@@ -253,8 +321,11 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
   <Accordion title="A copy still sends nothing">
     The sandbox server is only added when the production database held a sandbox credential at the time of the copy. Fill in the credential in the copy and click **Use the AhaSend sandbox**.
   </Accordion>
-  <Accordion title="Odoo has several databases">
-    The endpoint URLs contain the database name, so one Odoo server can receive events and email for several databases. Connect each database on its own; each one gets its own webhook and route.
+  <Accordion title="The emails of a mailing fail with 'not authorized to send'">
+    The **Send From** address of the mailing is not on the marketing domain. The SMTP credential of Email Marketing can only send from that domain, so AhaSend refuses each recipient with `authz_id '...' is not authorized to send as tenant '...' or from this domain`; see [scoped credentials](/security/scoped-credentials). Change **Send From** to an address on the marketing domain and retry the failed emails.
+  </Accordion>
+  <Accordion title="Odoo answers AhaSend with 404">
+    AhaSend calls Odoo without a session, so Odoo must know the database from the request alone. That works when the server runs one database, or when `dbfilter` selects one database for the host name AhaSend calls. A server that lists several databases for that host name answers `404`. The database name at the end of the endpoint URLs does not select the database: it makes Odoo refuse a delivery that was made for another database.
   </Accordion>
 </AccordionGroup>
 
@@ -263,4 +334,5 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
 - [SMTP settings](/smtp), [SMTP credentials](/smtp/credentials) and [domain setup](/domains).
 - [Webhooks](/integrations/webhooks), [webhook events](/api-reference/webhooks) and [API key scopes](/api-reference/scopes).
 - [Inbound routing](/integrations/routing) and [sandbox mode](/send-api/sandbox).
+- [Sending type](/domains#sending-type), [daily marketing limit](/campaigns/marketing-limit) and [unsubscribe headers](/campaigns/unsubscribe).
 - [Bounces and suppressions](/bounces), [open tracking](/tracking/open-tracking) and [retention](/retention).
