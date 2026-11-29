@@ -73,7 +73,7 @@ Each contact on a list has its own status on that list, separate from the contac
 | Unsubscribed | The contact unsubscribed from this list. |
 | Complained | The contact reported a campaign to this list as spam. AhaSend sets this status from the mailbox provider's report; it cannot be changed. |
 
-A list page can therefore show a contact as **Confirmed** on the list and **Blocked** as a contact at the same time. The two columns answer different questions: is the contact subscribed to this list, and can AhaSend send to this contact at all. A campaign reaches the contact only when both answers are yes.
+A campaign to the list reaches a contact only when its list status is Confirmed and campaigns do not skip the contact: it is enabled, it has not unsubscribed from everything, and its address was not found invalid. So a list page shows one status for each contact. For a confirmed contact that campaigns skip, it shows the reason in place of Confirmed: **Blocked**, **Disabled**, **Unsubscribed from all** or **Invalid**. An info icon next to the status gives the details.
 
 ### Unsubscribe, remove or delete
 
