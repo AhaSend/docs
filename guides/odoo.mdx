@@ -337,7 +337,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
     Check that the webhook exists and is enabled on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks), and that its endpoint URL reaches your Odoo. Odoo answers `401` when the signature does not match the webhook secret: click **Disconnect tracking** and **Connect tracking** again to store a fresh secret. AhaSend disables a webhook after more than 100 consecutive failed attempts. Click **Sync from AhaSend** to update the emails that were sent in the meantime.
   </Accordion>
   <Accordion title="Connect inbound email says the domain is not in your account">
-    AhaSend only routes the email of a domain in your account. [Add the inbound domain](/domains) in AhaSend and point its MX record to `mx.ahasend.com`, as in [Prepare a domain for Odoo's aliases](#prepare-a-domain-for-odoos-aliases). Then click **Connect inbound email** again.
+    AhaSend only routes the email of a domain in your account. [Add the inbound domain](/domains) in AhaSend and point its MX record to `mx.ahasend.com`, as in [Prepare a domain for Odoo's aliases](#prepare-a-domain-for-odoo’s-aliases). Then click **Connect inbound email** again.
   </Accordion>
   <Accordion title="Inbound email does not arrive in Odoo">
     Check that the MX record of the inbound domain points to `mx.ahasend.com`, that the inbound domain is in your AhaSend account, and that Odoo's **Alias Domain** is the same domain. Check that the route is enabled and that your message data retention is 1 day or more. A sender who gets a bounce with code `556` wrote to a domain that is not in any AhaSend account; see [what AhaSend rejects](/integrations/routing).
