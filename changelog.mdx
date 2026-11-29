@@ -69,6 +69,7 @@ The AhaSend changelog lists product releases, API changes and fixes by month, wi
 - **Fixed campaign list checks blocking addresses that exist.** For some domains, the check found that an address does not exist, although the mailbox takes mail. The contacts we found blocked this way are enabled again.
 - **Fixed one address that cannot be sent to stopping a whole campaign.** A contact whose address ends in a dot or is too long paused the campaign. Now the campaign leaves that recipient out, shows it in the report with the reason, and sends to the others. The recipient does not count against your daily marketing limit.
 - **Fixed the Delivery Attempts window of a campaign recipient always saying the delivery failed.** It now gives the real result, for example "Delivered the message in 1 attempt."
+- **Fixed a list page showing two statuses for one contact, such as Confirmed and Blocked.** The list page, the Contacts page and the contact page now show one status. For a contact that campaigns skip, they show the reason. See [list status](/campaigns/contacts-and-lists#list-status).
 
 </Update>
 
