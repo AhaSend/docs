@@ -333,10 +333,10 @@ With the test inbox module, testers read the email of a copy in Odoo itself, wit
 **Turn it on.** In the **production** database, in the **Test inbox in Odoo** box below **AhaSend for test databases**, click **Turn on the test inbox**. Odoo creates an API key that may only read messages (`messages:read`), limited to the sending domain when one is set. Copies made from then on take this key with them: the neutralization removes the API key of the settings, but keeps this one.
 
 <Warning>
-  The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. Anyone with administrator access to a test copy can read that email in the test inbox. Fill in **Key works from** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
+  The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. The test inbox only shows sandbox email, but anyone with administrator access to a test copy can take the key and read the other email with it. Fill in **Key works from** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
 </Warning>
 
-**Use it.** In a copy, open the **Test inbox** app from Odoo's main menu, or click the flask icon in the top bar. **Open the test inbox** in the settings box goes there too. The app shows only in a database whose email goes to the sandbox: a neutralized copy, or a database with **Send to the test inbox** set to **Always**.
+**Use it.** In a copy, open the **Test inbox** app from Odoo's main menu, or click the flask icon in the top bar. **Open the test inbox** in the settings box goes there too. The app shows only in a database whose email goes to the sandbox: a neutralized copy, or a database with **Send to the test inbox** set to **Always**. It only shows sandbox email: an email that AhaSend lists with another status, such as one that was delivered for real, stays out, also when it carries the tag of the copy.
 
 - The list shows the newest email first. Search with words, or with `from:`, `to:`, `subject:`, `tag:`, `is:unread`, `has:attachment`, `before:` and `after:` and a date such as `2026-11-30`. Put `-` before a filter to leave it out.
 - Each email has the tabs **HTML**, **Text**, **Headers**, **Source** and **Attachments**. The HTML shows at desktop, tablet or phone width, with remote images blocked until you click **Show remote images**. Download the email as an `.eml` file, or a screenshot of it.
@@ -344,6 +344,7 @@ With the test inbox module, testers read the email of a copy in Odoo itself, wit
 - **HTML check** shows how well mail programs support the HTML and CSS of the email, with the data of [caniemail.com](https://www.caniemail.com).
 - Email sent from an Odoo document gets the kind of document as a tag, with a link to the document and to the contact it went to. A contact has a **Test inbox** button with the email sent to it.
 - A counter in the top bar shows the unread email, and a notification appears when new email arrives.
+- **Send test email** sends a test email through the sandbox mail server of the copy, to an address you choose. It shows up in the test inbox after a few seconds and is never delivered.
 
 The copy loads new email from AhaSend while someone has Odoo open: when the app opens, every 20 seconds and when you click **Refresh**. A copy runs no scheduled actions, so it loads nothing while nobody uses it. AhaSend keeps the content of an email for your account's [data retention](/retention), so the test inbox loads the content as soon as the email arrives.
 
