@@ -1,13 +1,15 @@
 ---
 title: "Send Odoo Email with the AhaSend Modules"
 sidebarTitle: "Odoo"
-description: "Send Odoo email through AhaSend: delivery tracking in Odoo, alias email by webhook, mailings from a marketing domain and test copies in the sandbox."
+description: "Send Odoo email through AhaSend: delivery tracking in Odoo, alias email by webhook, mailings from a marketing domain, and test copies whose email you read in Odoo."
 keywords:
   - "odoo email tracking"
   - "odoo smtp"
   - "odoo inbound email"
   - "odoo email marketing"
   - "odoo neutralize"
+  - "odoo test inbox"
+  - "odoo mailpit"
   - "mail_tracking_ahasend"
   - "mass_mailing_ahasend"
   - "odoo webhooks"
@@ -17,7 +19,7 @@ keywords:
   The Odoo modules for AhaSend are not released yet. To test them, email [support@ahasend.com](mailto:support@ahasend.com) and we give you access to the repository.
 </Warning>
 
-The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. Odoo sends its email through AhaSend SMTP, and the modules add four features you can install one by one:
+The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. Odoo sends its email through AhaSend SMTP, and the modules add five features you can install one by one:
 
 | Module | Feature |
 | --- | --- |
@@ -25,6 +27,7 @@ The open source Odoo modules for AhaSend connect Odoo to your AhaSend account. O
 | *Inbound email for AhaSend* (`mail_inbound_ahasend`) | AhaSend posts email for Odoo's aliases to Odoo within seconds, without a mail server for Odoo to poll. |
 | *Email Marketing through AhaSend* (`mass_mailing_ahasend`) | Sends the mailings of Odoo's Email Marketing from a marketing domain of their own, apart from your other email. |
 | *AhaSend sandbox for test copies* (`mail_sandbox_ahasend`) | Neutralized copies of your database send their email to the AhaSend sandbox, where you can read it. Nothing is delivered. |
+| *AhaSend test inbox* (`mail_sandbox_ahasend_inbox`) | A test copy shows the email it sent in a Test inbox app in Odoo, much like webmail, as each recipient would see it. |
 
 Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings and sets up sending in one click. The modules are licensed under AGPL-3.0 and work with Odoo 18.0 and 19.0. The source code is on GitHub: [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Delivery tracking builds on the [`mail_tracking`](https://github.com/OCA/mail/tree/19.0/mail_tracking) module of the Odoo Community Association (OCA).
 
@@ -39,7 +42,7 @@ Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings a
 
 1. Download the branch that matches your Odoo version (`19.0` or `18.0`) of [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Until the release, the repository is open to testers only: see the note at the top of this page. For delivery tracking, also download the same branch of [OCA/mail](https://github.com/OCA/mail), which holds `mail_tracking`.
 2. Add the folders to the `addons_path` of your Odoo server and restart Odoo.
-3. In Odoo, go to **Apps**, click **Update Apps List** and search for **AhaSend**. Install the features you want: **Mail tracking for AhaSend**, **Inbound email for AhaSend**, **Email Marketing through AhaSend** and **AhaSend sandbox for test copies**.
+3. In Odoo, go to **Apps**, click **Update Apps List** and search for **AhaSend**. Install the features you want: **Mail tracking for AhaSend**, **Inbound email for AhaSend**, **Email Marketing through AhaSend**, **AhaSend sandbox for test copies** and **AhaSend test inbox**.
 
 ## Create an API key
 
@@ -61,6 +64,8 @@ The modules use the [Management API](/api-reference) to set themselves up in you
 | | `smtp-credentials:write:all` | **Connect Email Marketing** |
 | | `smtp-credentials:delete:all` | **Disconnect Email Marketing** |
 | Test copies | `smtp-credentials:write:all` | **Turn on for test copies** |
+| Test inbox | `api-keys:write` | **Turn on the test inbox**, and a change of **IP Allow List** |
+| | `api-keys:delete` | **Turn off the test inbox** |
 
 The route and SMTP credential scopes also work for one domain, such as `routes:write:{domain}` for your inbound domain. Copy the key's secret right away, together with your account ID. See [API authentication](/api-reference/authentication).
 
@@ -80,7 +85,7 @@ The route and SMTP credential scopes also work for one domain, such as `routes:w
     - **Sending domain** (optional): limits the modules to one sending domain. The tracking webhook and the sandbox credential then only cover that domain, plus the marketing domain when you connect Email Marketing. The suppression buttons only cover the sending domain. Leave it empty for all domains of your account.
     - **Odoo URL**: the public `https://` address of your Odoo, where AhaSend sends tracking events and inbound email. Odoo uses its own base URL and only shows this field while that is not an `https://` address. Then fill in the address where AhaSend reaches your Odoo.
 
-    Click **Save**. The other AhaSend boxes appear next to **Use AhaSend**: **AhaSend sending**, then those of the installed features, **AhaSend delivery tracking**, **AhaSend inbound email**, **AhaSend for test databases** and **AhaSend toolbox**. Email Marketing has its own settings, under **Settings → Email Marketing**.
+    Click **Save**. The other AhaSend boxes appear next to **Use AhaSend**: **AhaSend sending**, then those of the installed features, **AhaSend delivery tracking**, **AhaSend inbound email**, **AhaSend for test databases**, **Test inbox in Odoo** and **AhaSend toolbox**. Email Marketing has its own settings, under **Settings → Email Marketing**.
   </Step>
 </Steps>
 
@@ -321,6 +326,34 @@ Odoo turns off the scheduled actions of a neutralized copy, also the one that se
 
 A copy that was neutralized before the credential was set keeps Odoo's own neutralization: it sends nothing. To use the sandbox there, turn on developer mode in the copy, fill in the credential under **Test-only login, set up by hand** in its **AhaSend for test databases** box and click **Use the AhaSend test inbox**.
 
+### Test inbox in Odoo
+
+With the test inbox module, testers read the email of a copy in Odoo itself, without the AhaSend dashboard or a separate tool such as Mailpit. A **Test inbox** app lists the email the copy sent, loaded from AhaSend, and shows each email as its recipient would see it. Nothing is delivered.
+
+**Turn it on.** In the **production** database, in the **Test inbox in Odoo** box below **AhaSend for test databases**, click **Turn on the test inbox**. Odoo creates an API key that may only read messages (`messages:read`), limited to the sending domain when one is set. Copies made from then on take this key with them: the neutralization removes the API key of the settings, but keeps this one.
+
+<Warning>
+  The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. The test inbox only shows sandbox email, but anyone with administrator access to a test copy can take the key and read the other email with it. Fill in **IP Allow List** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
+</Warning>
+
+**Use it.** In a copy, open the **Test inbox** app from Odoo's main menu, or click the flask icon in the top bar. **Open the test inbox** in the settings box goes there too. The app shows only in a database whose email goes to the sandbox: a neutralized copy, or a database with **Send to the test inbox** set to **Always**. It only shows sandbox email sent from your **Sending domain**, and from the marketing domain of Email Marketing: an email that AhaSend lists with another status, such as one that was delivered for real, or one from another domain, stays out, also when it carries the tag of the copy. Without a **Sending domain** in the settings, email from every domain of your account counts.
+
+- The list shows the newest email first. Search with words, or with `from:`, `to:`, `subject:`, `tag:`, `is:unread`, `has:attachment`, `before:` and `after:` and a date such as `2026-11-30`. Put `-` before a filter to leave it out.
+- Each email has the tabs **HTML**, **Text**, **Headers**, **Source** and **Attachments**. The HTML shows at desktop, tablet or phone width, with remote images blocked until you click **Show remote images**. Download the email as an `.eml` file, or a screenshot of it.
+- **Link check** opens every link and image of the email and marks the ones that fail. It does not open links that act, such as unsubscribe or confirmation links.
+- **HTML check** shows how well mail programs support the HTML and CSS of the email, with the data of [caniemail.com](https://www.caniemail.com).
+- Email sent from an Odoo document gets the kind of document as a tag, with a link to the document and to the contact it went to. A contact has a **Test inbox** button with the email sent to it.
+- A counter in the top bar shows the unread email, and a notification appears when new email arrives.
+- **Send test email** sends a test email through the sandbox mail server of the copy, to an address you choose. It shows up in the test inbox after a few seconds and is never delivered.
+
+The copy loads new email from AhaSend while someone has Odoo open: when the app opens, every 20 seconds and when you click **Refresh**. A copy runs no scheduled actions, so it loads nothing while nobody uses it. AhaSend keeps the content of an email for your account's [data retention](/retention), so the test inbox loads the content as soon as the email arrives.
+
+**Keep test email for** deletes email from the test inbox after that many days, 30 by default; 0 keeps all email. Users of the group **AhaSend test inbox** see the app; administrators are in it.
+
+To use a key you created in the dashboard instead, give it the scope `messages:read:{domain}` or `messages:read:all`. Turn on developer mode and fill it in under **Test inbox key**, also in a copy made before the key existed. **Turn off the test inbox** removes the key from Odoo and, when Odoo created it, deletes it in AhaSend, so copies stop loading email.
+
+The test inbox has no spam score: the Management API gives none for an email.
+
 ## Troubleshooting
 
 <AccordionGroup>
@@ -344,6 +377,9 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
   </Accordion>
   <Accordion title="A copy still sends nothing">
     The sandbox server is only added when the production database held a sandbox credential at the time of the copy. Turn on developer mode in the copy, fill in the credential under **Test-only login, set up by hand** and click **Use the AhaSend test inbox**.
+  </Accordion>
+  <Accordion title="The test inbox stays empty or shows an error">
+    The test inbox needs its key: in the production database, click **Turn on the test inbox** and make a new copy, or fill in **Test inbox key** in the copy. When Odoo says that AhaSend refused the request from this server, the key's IP allow list does not hold the address of the copy's server: add it under **IP Allow List** in the production database. The copy only shows email that it sent itself, tagged with its own database name.
   </Accordion>
   <Accordion title="The emails of a mailing fail with 'not authorized to send'">
     The **Send From** address of the mailing is not on the marketing domain. The SMTP credential of Email Marketing can only send from that domain, so AhaSend refuses each recipient with `authz_id '...' is not authorized to send as tenant '...' or from this domain`; see [scoped credentials](/security/scoped-credentials). Change **Send From** to an address on the marketing domain and retry the failed emails.
