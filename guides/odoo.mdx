@@ -64,7 +64,7 @@ The modules use the [Management API](/api-reference) to set themselves up in you
 | | `smtp-credentials:write:all` | **Connect Email Marketing** |
 | | `smtp-credentials:delete:all` | **Disconnect Email Marketing** |
 | Test copies | `smtp-credentials:write:all` | **Turn on for test copies** |
-| Test inbox | `api-keys:write` | **Turn on the test inbox**, and a change of **Key works from** |
+| Test inbox | `api-keys:write` | **Turn on the test inbox**, and a change of **IP Allow List** |
 | | `api-keys:delete` | **Turn off the test inbox** |
 
 The route and SMTP credential scopes also work for one domain, such as `routes:write:{domain}` for your inbound domain. Copy the key's secret right away, together with your account ID. See [API authentication](/api-reference/authentication).
@@ -333,7 +333,7 @@ With the test inbox module, testers read the email of a copy in Odoo itself, wit
 **Turn it on.** In the **production** database, in the **Test inbox in Odoo** box below **AhaSend for test databases**, click **Turn on the test inbox**. Odoo creates an API key that may only read messages (`messages:read`), limited to the sending domain when one is set. Copies made from then on take this key with them: the neutralization removes the API key of the settings, but keeps this one.
 
 <Warning>
-  The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. The test inbox only shows sandbox email, but anyone with administrator access to a test copy can take the key and read the other email with it. Fill in **Key works from** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
+  The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. The test inbox only shows sandbox email, but anyone with administrator access to a test copy can take the key and read the other email with it. Fill in **IP Allow List** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
 </Warning>
 
 **Use it.** In a copy, open the **Test inbox** app from Odoo's main menu, or click the flask icon in the top bar. **Open the test inbox** in the settings box goes there too. The app shows only in a database whose email goes to the sandbox: a neutralized copy, or a database with **Send to the test inbox** set to **Always**. It only shows sandbox email: an email that AhaSend lists with another status, such as one that was delivered for real, stays out, also when it carries the tag of the copy.
@@ -379,7 +379,7 @@ The test inbox has no spam score: the Management API gives none for an email.
     The sandbox server is only added when the production database held a sandbox credential at the time of the copy. Turn on developer mode in the copy, fill in the credential under **Test-only login, set up by hand** and click **Use the AhaSend test inbox**.
   </Accordion>
   <Accordion title="The test inbox stays empty or shows an error">
-    The test inbox needs its key: in the production database, click **Turn on the test inbox** and make a new copy, or fill in **Test inbox key** in the copy. When Odoo says that AhaSend refused the request from this server, the key's IP allow list does not hold the address of the copy's server: add it under **Key works from** in the production database. The copy only shows email that it sent itself, tagged with its own database name.
+    The test inbox needs its key: in the production database, click **Turn on the test inbox** and make a new copy, or fill in **Test inbox key** in the copy. When Odoo says that AhaSend refused the request from this server, the key's IP allow list does not hold the address of the copy's server: add it under **IP Allow List** in the production database. The copy only shows email that it sent itself, tagged with its own database name.
   </Accordion>
   <Accordion title="The emails of a mailing fail with 'not authorized to send'">
     The **Send From** address of the mailing is not on the marketing domain. The SMTP credential of Email Marketing can only send from that domain, so AhaSend refuses each recipient with `authz_id '...' is not authorized to send as tenant '...' or from this domain`; see [scoped credentials](/security/scoped-credentials). Change **Send From** to an address on the marketing domain and retry the failed emails.
