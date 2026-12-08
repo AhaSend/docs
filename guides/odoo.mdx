@@ -36,13 +36,27 @@ Each one installs *AhaSend* (`mail_ahasend`), which holds the account settings a
 - Odoo 18.0 or 19.0, with administrator access and a way to add modules to the addons path
 - A [verified sending domain](/domains) in AhaSend
 - For delivery tracking and inbound email: an address where AhaSend can reach your Odoo over `https://`, such as `https://odoo.example.com`
+- For delivery tracking: the OCA module `queue_job` with its job runner running, see [Install the modules](#install-the-modules)
 - For Email Marketing: a second verified domain that only sends your mailings, such as `news.example.com`
 
 ## Install the modules
 
-1. Download the branch that matches your Odoo version (`19.0` or `18.0`) of [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Until the release, the repository is open to testers only: see the note at the top of this page. For delivery tracking, also download the same branch of [OCA/mail](https://github.com/OCA/mail), which holds `mail_tracking`.
+1. Download the branch that matches your Odoo version (`19.0` or `18.0`) of [AhaSend/odoo-ahasend](https://github.com/AhaSend/odoo-ahasend). Until the release, the repository is open to testers only: see the note at the top of this page. For delivery tracking, also download the same branch of [OCA/mail](https://github.com/OCA/mail), which holds `mail_tracking`, and of [OCA/queue](https://github.com/OCA/queue), which holds `queue_job`.
 2. Add the folders to the `addons_path` of your Odoo server and restart Odoo.
 3. In Odoo, go to **Apps**, click **Update Apps List** and search for **AhaSend**. Install the features you want: **Mail tracking for AhaSend**, **Inbound email for AhaSend**, **Email Marketing through AhaSend**, **AhaSend sandbox for test copies** and **AhaSend test inbox**.
+
+Delivery tracking runs part of its work in jobs of `queue_job`, so the job runner must run. Add `queue_job` to the server-wide modules in the Odoo configuration file and run Odoo with at least one worker:
+
+```ini
+[options]
+server_wide_modules = web,queue_job
+```
+
+On Odoo.sh, use the OCA module `queue_job_cron_jobrunner` instead, where it exists for your Odoo version. See the [`queue_job` documentation](https://github.com/OCA/queue/tree/19.0/queue_job) for the other settings.
+
+<Note>
+  When you update from an earlier version of *Mail tracking for AhaSend*, add `queue_job` to the addons path first. The update fails without it.
+</Note>
 
 ## Create an API key
 
@@ -171,13 +185,13 @@ The module turns AhaSend's [message events](/api-reference/webhooks) into the st
 | `message.unsubscribed` | Unsubscribed |
 | `message.complained` | Spam |
 
-Odoo links each event to its email by the Message-ID header and the recipient address, so events for mail that another system sent are ignored. Opens and clicks that AhaSend detects as bots are ignored too. An event that arrives late never moves a status backwards: a late delivery event does not turn an opened email back into delivered.
+Odoo links each event to its email by the Message-ID header and the recipient address, so events for mail that another system sent are ignored. Odoo can send an email before it has saved the email's tracking, for example in a scheduled action that saves its work at the end. When an event arrives before Odoo knows the email, Odoo holds the event in a job and applies it once the email is there. The job looks again after about 10 seconds, then less often, for up to 2 hours. Opens and clicks that AhaSend detects as bots are ignored too. An event that arrives late never moves a status backwards: a late delivery event does not turn an opened email back into delivered.
 
 A recipient who unsubscribes with an AhaSend [unsubscribe link](/campaigns/unsubscribe), or who reports an email as spam, is [suppressed](/bounces) by AhaSend for the sending domain. Odoo gets the [`suppression.created`](/api-reference/webhooks/suppression-created) event for it and puts the address on its blacklist, so the mailings of Email Marketing skip the address too.
 
 ### Sync from AhaSend
 
-When Odoo missed webhook events, for example while it was down, click **Sync from AhaSend** in the **AhaSend toolbox** box. Odoo fetches the current status of every email of the last 2 days that is still sent, deferred or delivered, and shows how many got a new status.
+Every hour, the scheduled action **AhaSend: sync delivery statuses** asks AhaSend for the status of the emails of the last 2 days that are still sent or deferred, in case Odoo missed webhook events, for example while it was down. To do this right away, click **Sync from AhaSend** in the **AhaSend toolbox** box. Odoo fetches the current status of every email of the last 2 days that is still sent, deferred or delivered, and shows how many got a new status.
 
 The sync goes back no further than AhaSend keeps the metadata of your messages: with a message metadata [retention](/retention) of 1 day, it checks the last day. How long AhaSend keeps the content of your messages does not matter. When your account has more email than one run can check, Odoo keeps what it found and tells you to run the sync again.
 
@@ -367,7 +381,7 @@ The test inbox has no spam score: the Management API gives none for an email.
     AhaSend does not accept the SMTP login. Right after **Send through AhaSend** or **Connect Email Marketing** this is expected: a new SMTP credential can take up to 2 minutes to work. Retry the failed emails then. When it stays this way, the credential was deleted in AhaSend: disconnect and connect again.
   </Accordion>
   <Accordion title="Emails stay on Sent">
-    Check that the webhook exists and is enabled on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks), and that its endpoint URL reaches your Odoo. Odoo answers `401` when the signature does not match the webhook secret: click **Disconnect tracking** and **Connect tracking** again to store a fresh secret. AhaSend disables a webhook after more than 100 consecutive failed attempts. Click **Sync from AhaSend** to update the emails that were sent in the meantime.
+    Check that the webhook exists and is enabled on the [Webhooks page](https://dash.ahasend.com/account/-/developers/webhooks), and that its endpoint URL reaches your Odoo. Odoo answers `401` when the signature does not match the webhook secret: click **Disconnect tracking** and **Connect tracking** again to store a fresh secret. AhaSend disables a webhook after more than 100 consecutive failed attempts. Check also that the job runner of `queue_job` runs: events that arrive before Odoo saved the email wait in jobs of the channel `root.ahasend`. Click **Sync from AhaSend** to update the emails that were sent in the meantime.
   </Accordion>
   <Accordion title="Connect inbound email says the domain is not in your account">
     AhaSend only routes the email of a domain in your account. [Add the inbound domain](/domains) in AhaSend and point its MX record to `mx.ahasend.com`, as in [Prepare a domain for Odoo's aliases](#prepare-a-domain-for-odoo’s-aliases). Then click **Connect inbound email** again.
