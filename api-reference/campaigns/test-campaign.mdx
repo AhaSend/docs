@@ -13,8 +13,9 @@ The AhaSend API sends a test of a draft campaign. Access requires `campaigns:sen
 - An entry can have a display name, such as `Ann <ann@example.com>`. The test goes to the address only.
 
 **What the test holds:**
-- Each address gets the design with placeholders for the contact's fields.
-- The links in the test lead to a contact that does not exist, so a click on the unsubscribe link does not unsubscribe anyone.
+- The subject starts with `[TEST] `.
+- An address that belongs to one of your contacts gets the design with that contact's fields, as the real send fills them. Any other address gets placeholders for the contact's fields.
+- The unsubscribe and browser view links in a test work only for a contact that the campaign was sent to. A test goes out before the campaign is sent, so a click on the unsubscribe link does not unsubscribe anyone.
 
 **When the API refuses the test:**
 - The campaign must be a draft. Any other status answers `409`.

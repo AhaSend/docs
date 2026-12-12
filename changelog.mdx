@@ -7,6 +7,40 @@ sidebarTitle: "Changelog"
 
 The AhaSend changelog lists product releases, API changes and fixes by month, with links to the affected features.
 
+<Update label="December 2026">
+#### New features
+
+- **Recipient pages in the recipient's language.** The unsubscribe pages, and the page a recipient sees when the browser view of an email is no longer available, show their text in the recipient's language. AhaSend supports 23 languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish and Swedish. A page uses the contact's language when it is one of these, and otherwise the language set in **Settings → Account → Language of unsubscribe pages**. The default setting, **Automatic**, uses the language of the recipient's browser, or English when that language is not one of the 23.
+- **A built-in `language` field for contacts.** It holds the language that the recipient pages use for the contact. You can set it through the [API](/api-reference/contacts/overview), in a CSV import or on the contact page. It accepts a language code or name, such as `de`, `de-AT`, `German` or `Deutsch`, and stores the base code: `de`. You can filter on it in segments and list searches, and it is part of the contacts in API responses, CSV exports and contact webhooks. When you create or update a contact through the API, `attributes.language` also sets this field. If your account had a custom contact field with the key `language`, we moved its values to the new field, changed the segments that used it to use the new field, and removed the custom field.
+- **Resume a campaign that paused for payment.** When a campaign pauses because your account has no credits or plan emails left, its page shows a **Resume** button. Click it when your account can send again, and the campaign continues. If your account still cannot send, the page tells you why.
+
+#### Changes
+
+- **The domain page asks for a return-path record instead of an SPF record.** Before you send, add the return-path, DKIM and DMARC records. The return-path record covers SPF, so the domain page lists SPF with the optional records and shows **Not needed** for it when the return-path record is in place. Domains that send with their own SPF record keep sending. New domains get the return-path record at `aharp.<your domain>`, and existing domains keep the record they have. Read more in our [blog post](https://ahasend.com/blog/no-spf-record-needed/).
+- **Spam filter refusals no longer count toward the bounce rate that pauses sending.** This applies to the bounce rate checks for your account, your domains and your campaigns. A spam filter or a block of the sending IP address rejects the email, not the recipient's address, so the refusal says nothing about the quality of your list.
+- **Campaign test sends look like the real email.** When you send a test to the address of one of your contacts, the test uses that contact's values. This works for tests from the dashboard and from the [API](/api-reference/campaigns/test-campaign). Tests to other addresses still use placeholder text. The subject of every test of a campaign or a transactional template starts with `[TEST] `.
+- **A campaign's `updated_at` changes when its design, lists or segments change.** Before, it changed only with the campaign's own settings, such as its name, subject or sender.
+- **A campaign's unsubscribe pages show the campaign's sender name instead of your account name.**
+
+#### Improvements
+
+- **Requests no longer fail with `502` while we deploy updates.** When we update the API, the dashboard or the [MCP server](/mcp-server), new requests wait a moment for the new version.
+
+#### Bug fixes
+
+- **Fixed campaigns pausing for a high bounce rate when receiving servers only delayed their emails.** A delayed email now counts toward the bounce rate only if it bounces or fails in the end.
+- **Fixed recipients being suppressed when a spam filter delayed an email until it expired.** An expired email now suppresses its recipient only when a bounce for the same reason would also suppress it.
+- **Fixed spam filter refusals from T-Online, Vodafone, Arcor, Strato and mail.de counting as bad addresses.** These refusals suppressed the recipient's address and could stop campaign emails to the contact. They now count as spam filter refusals. Some refusals that say an address does not exist now count as bad addresses, even when they use a code that spam filters also use.
+- **Fixed finished campaigns showing too few sent emails and some recipients as not yet sent.** This happened when our mail servers accepted a batch of emails but answered too late. No recipient got an email twice, and we corrected the counts of the affected campaigns.
+- **Fixed an API send retried with the same [`Idempotency-Key`](/api-reference/idempotency) returning the `id` of a failed attempt.** This happened when an earlier attempt failed inside AhaSend. The delivered email and its webhook events had a different `id`. The response now returns the `id` of the email from the last attempt.
+- **Fixed [DNS whitelabel](/scale/dns-whitelabel) domains failing the DNS check when their records point to AhaSend's hosts instead of the partner's.** This could stop sending for domains set up before DNS whitelabel was turned on. Records that point to either host now pass the check. If such a domain is still not verified, click **Check DNS** on its page.
+- **Fixed an error that stopped some customers from setting up monthly invoicing.**
+- **Fixed the Monthly invoicing card being hard to read in dark mode.**
+- **Fixed the footer of a Simple Editor email losing its alignment, size and color in Gmail.** This happened when Gmail hid part of the footer behind its **•••** button. An existing design gets the fix the next time you save it.
+- **Fixed the calendar icon on a scheduled campaign's page being hard to see in light mode.**
+
+</Update>
+
 <Update label="November 2026">
 #### New features
 

@@ -9,7 +9,7 @@ A campaign goes out in four steps: a test to yourself, the checks on the campaig
 
 ## Test sends
 
-Click **Send Test** on the campaign page and enter up to 3 addresses or pick up to 3 of your contacts; through the [API](/api-reference/campaigns/test-campaign), up to 5 addresses. A contact you pick gets the email with its own values. A typed address gets placeholder text in place of the contact fields, such as `--PLACEHOLDER for First Name--`. A click on the unsubscribe link in a test unsubscribes nobody.
+Click **Send Test** on the campaign page and enter up to 3 addresses or pick up to 3 of your contacts; through the [API](/api-reference/campaigns/test-campaign), up to 5 addresses. When an address belongs to one of your contacts, the test uses that contact's values, as the real send does. Any other address gets placeholder text in place of the contact fields, such as `--PLACEHOLDER for First Name--`. The subject of a test starts with `[TEST] `. A click on the unsubscribe link in a test unsubscribes nobody.
 
 Rules for tests:
 
@@ -66,10 +66,12 @@ Contact [support](mailto:support@ahasend.com) if you want to discuss a paused or
 | Awaiting review | Held for a person to [review](#review). Cannot be canceled. The API calls this status `waiting_for_review`. |
 | Scheduled | Accepted, waiting for its send time. Can be canceled back to draft. |
 | Sending | Going out now. |
-| Paused | Sending stopped; the page says why, for example poor list quality. |
+| Paused | Sending stopped; the page says why, for example poor list quality or no credits left. |
 | Sent | Every message was sent. The report is complete. |
 | Canceled | Stopped before it finished; the page says why. |
 | Failed | Could not be sent; the page says why. |
+
+**Paused for payment.** A campaign pauses when your account has no credits or plan emails left. When your account can send again, click **Resume** on the campaign page, and the campaign continues with the contacts it has not sent to yet. If your account still cannot send, the page tells you why. You can resume a campaign in the dashboard only.
 
 ## The daily marketing limit
 
