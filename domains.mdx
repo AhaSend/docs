@@ -1,7 +1,7 @@
 ---
-title: "Domain Setup: SPF, DKIM and DMARC Records"
+title: "Domain Setup: Return-Path, DKIM and DMARC Records"
 sidebarTitle: "Domain Setup"
-description: "Add and verify your sending domain in AhaSend: publish the SPF, DKIM (CNAME), DMARC, return-path and tracking DNS records, then run the DNS check."
+description: "Add and verify your sending domain in AhaSend: publish the return-path, DKIM (CNAME), DMARC and tracking DNS records, then run the DNS check."
 icon: "globe"
 ---
 
@@ -10,7 +10,7 @@ import DnsProviderCards from "/snippets/dns-provider-cards.mdx";
 import EmailHelpGuides from "/snippets/email-help-guides.mdx";
 
 
-To send email with AhaSend, add your domain, publish its SPF, DKIM and DMARC records, then run the DNS check; this guide walks through each step.
+To send email with AhaSend, add your domain, publish its return-path, DKIM and DMARC records, then run the DNS check. This guide walks through each step.
 
 Free includes 3 sending domains; Pro and Max include unlimited domains. Automatic DKIM rotation is available on all three plans. Custom DKIM selectors and bring-your-own DKIM come with [DNS whitelabel](/scale/dns-whitelabel) on Max. See [plans and features](/facts#plans-and-features).
 
@@ -26,10 +26,10 @@ Publish the records shown for your domain in the dashboard. New managed-DNS doma
 
 | Record | Type | Purpose | Required for sending? |
 |---|---|---|---|
-| SPF | TXT | Authorizes AhaSend through `include:spf.ahasend.com` | Yes |
+| Return-path | CNAME | Lets AhaSend send for the domain and handle its bounces; covers SPF | Yes |
 | DKIM | Two CNAMEs | Active and standby signing keys | Yes; publish both for rotation |
 | DMARC | TXT | Sets your domain's authentication policy | Yes |
-| Return-path | CNAME | Handles bounces and supports SPF alignment | Recommended |
+| SPF | TXT | Authorizes AhaSend through `include:spf.ahasend.com` | Only when the domain has no return-path record |
 | Tracking | CNAME | Uses your domain for tracking links | When tracking is used |
 | MX | Dashboard values | Receives inbound email for routing | When inbound routing is used |
 
@@ -101,9 +101,9 @@ Before setting up your domain, make sure you have:
     Add the DNS records shown on your domain details page. The exact hostnames and values can vary by account, domain mode, and reseller configuration.
 
     <Info>
-    **Required for sending:** SPF, DKIM, and DMARC must be valid before the domain can send mail.
+    **Required for sending:** the return-path, DKIM and DMARC records must be valid before the domain can send mail. A domain that has its own SPF record for AhaSend can send without the return-path record.
 
-    **Optional or feature-specific:** Return-path, tracking, subscription management, media, and MX records improve deliverability or enable product features, but they are not all required for basic sending.
+    **Optional or feature-specific:** SPF, tracking, subscription management, media and MX records. The domain page lists them under **Optional features**.
     </Info>
 
     <Tip>
@@ -111,24 +111,22 @@ Before setting up your domain, make sure you have:
     </Tip>
 
     <AccordionGroup>
-      <Accordion title="SPF record (Required)" icon="shield-check">
-        **Sender Policy Framework (SPF)** authorizes AhaSend to send emails on your domain's behalf.
+      <Accordion title="Return-path record (Required)" icon="reply">
+        The **return-path** record lets AhaSend send mail for your domain and handle its bounces. It also covers SPF, so you do not need an SPF record for AhaSend when this record is in place.
 
-        **Record Type:** `TXT`
-        **Purpose:** Prevents email spoofing by specifying authorized sending servers
+        **Record Type:** `CNAME`
+        **Purpose:** Lets AhaSend send for your domain and receive its bounces
 
         ```text
-        Name: @ (or your subdomain)
-        Type: TXT
-        Value: v=spf1 include:spf.ahasend.com ~all
+        Name: [return-path subdomain].(your domain or subdomain)
+        Type: CNAME
+        Value: [value shown in dashboard]
         ```
 
-        <Warning>
-        If you already have an SPF record, **do not create a duplicate**. Instead, add `include:spf.ahasend.com` to your existing SPF record before the final mechanism (`~all` or `-all`).
-        </Warning>
+        The domain page shows the exact name, such as `aharp.email.yourcompany.com`.
 
         <Note>
-        AhaSend can validate SPF through the return-path setup in some cases, but you should still publish the SPF record shown in your dashboard. It is the most portable and least surprising setup.
+        If the domain already has its own SPF record for AhaSend, we recommend that you add the return-path record anyway, for better bounce handling.
         </Note>
       </Accordion>
 
@@ -184,21 +182,21 @@ Before setting up your domain, make sure you have:
         </Note>
       </Accordion>
 
-      <Accordion title="Return-Path record (Highly recommended)" icon="reply">
-        **Return-Path** specifies where bounce messages and delivery notifications should be sent.
+      <Accordion title="SPF record (Optional)" icon="shield-check">
+        **Sender Policy Framework (SPF)** authorizes AhaSend to send emails on your domain's behalf. You need this record only when the domain has no return-path record. When the return-path record is in place, the domain page shows **Not needed** for SPF.
 
-        **Record Type:** `CNAME`
-        **Purpose:** Improves deliverability by providing a communication channel for bounce handling and SPF alignment
+        **Record Type:** `TXT`
+        **Purpose:** Prevents email spoofing by specifying authorized sending servers
 
         ```text
-        Name: [return-path subdomain].(your domain or subdomain)
-        Type: CNAME
-        Value: [value shown in dashboard]
+        Name: @ (or your subdomain)
+        Type: TXT
+        Value: v=spf1 include:spf.ahasend.com ~all
         ```
 
-        <Tip>
-        While not strictly required for every setup, the return-path record is strongly recommended. It improves bounce handling and is part of the managed DNS flow for many domains.
-        </Tip>
+        <Warning>
+        If you already have an SPF record, **do not create a duplicate**. Instead, add `include:spf.ahasend.com` to your existing SPF record before the final mechanism (`~all` or `-all`).
+        </Warning>
       </Accordion>
 
       <Accordion title="Email tracking record (Optional)" icon="chart-line">
@@ -293,7 +291,7 @@ Before setting up your domain, make sure you have:
     4. **Look for the green checkmarks** next to each record type
 
     <Check>
-    **Success!** When SPF, DKIM, and DMARC show as valid, your domain is ready to send emails.
+    **Success!** When the domain page shows **Ready to send**, your domain is ready to send emails.
     </Check>
 
     <Info>
@@ -354,7 +352,7 @@ Most records verify within minutes. DNS changes can take up to 48 hours to propa
 
     - **Wait longer:** DNS propagation can take up to 48 hours
     - **Check record values:** Ensure exact copy-paste from dashboard (no extra spaces)
-    - **Verify record type:** SPF and DMARC use TXT; DKIM can be `CNAME` or `TXT` depending on your domain mode
+    - **Verify record type:** Return-path uses `CNAME`; SPF and DMARC use TXT; DKIM can be `CNAME` or `TXT` depending on your domain mode
     - **Remove duplicates:** Don't create multiple SPF records
     - **Check with DNS tools:** Use online DNS checkers to verify records are live
   </Accordion>
@@ -388,7 +386,7 @@ Most records verify within minutes. DNS changes can take up to 48 hours to propa
     - **Root domain:** `yourcompany.com` (affects all subdomains)
     - **Subdomain:** `email.yourcompany.com` (isolated setup)
 
-    **For subdomains:** Add the SPF, DKIM, return-path and tracking records at the subdomain itself. DMARC is the exception: a record at the root domain also counts, because the DNS check falls back to `_dmarc.<root domain>` when the subdomain has none.
+    **For subdomains:** Add the return-path, DKIM and tracking records, and the SPF record if you use one, at the subdomain itself. DMARC is the exception: a record at the root domain also counts, because the DNS check falls back to `_dmarc.<root domain>` when the subdomain has none.
 
     Records like return-path, tracking, subscription management, and media are usually additional subdomains under the domain you add to AhaSend.
   </Accordion>
@@ -463,7 +461,7 @@ Once your domain is verified, you're ready to start sending emails:
 
 ### Can I keep my existing SPF record?
 
-Yes. Add `include:spf.ahasend.com` to the existing SPF record before its final `~all` or `-all` mechanism. Do not publish a second SPF record.
+Yes. When the return-path record is in place, you do not need to change your SPF record. If the domain sends through AhaSend without a return-path record, add `include:spf.ahasend.com` to the existing SPF record before its final `~all` or `-all` mechanism. Do not publish a second SPF record.
 
 ### Why are there two DKIM records?
 

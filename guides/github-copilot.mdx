@@ -30,7 +30,7 @@ Ensure Copilot cloud agent is enabled for the target repository and that you hav
 
 The agent can write the integration, but it cannot verify your domain or create your credentials. Do that in the [AhaSend dashboard](https://dash.ahasend.com) first:
 
-1. **Verify a sending domain.** Add the SPF, DKIM, and DMARC records from the [domain setup guide](/domains).
+1. **Verify a sending domain.** Add the return-path, DKIM and DMARC records from the [domain setup guide](/domains).
 2. **Create an API key.** Follow the [API credentials guide](/send-api/credentials) and scope it to `messages:send:{your-domain}` instead of `messages:send:all`. Note your **account ID**.
 
 Keep the deployed application's API key in your hosting platform's secret store. You do not need to expose it to Copilot for the agent to implement and test the integration.

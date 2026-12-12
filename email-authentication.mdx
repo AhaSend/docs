@@ -13,7 +13,7 @@ AhaSend uses SPF, DKIM and DMARC to authenticate your sending domain; this guide
 
 | Check | Question it answers | DNS record | What it does not prove |
 |---|---|---|---|
-| SPF | Is this server allowed to send for the envelope sender's domain? | TXT at the SPF domain | That the visible From address is the same domain |
+| SPF | Is this server allowed to send for the envelope sender's domain? | TXT at the envelope sender's domain, or reached through the return-path CNAME | That the visible From address is the same domain |
 | DKIM | Does the message match a signature made for the signing domain? | A selector's public key, reached through TXT or a managed CNAME | That the recipient asked for this message |
 | DMARC | Does passing SPF or DKIM align with the visible From domain? | TXT at `_dmarc` | That the email will land in the inbox |
 
@@ -23,7 +23,7 @@ The envelope sender receives delivery errors; it can differ from the From addres
 
 [Domain setup](/domains) gives the exact records and dashboard steps. Add your sending domain there, publish its records at your DNS host, then click **Check DNS**. The [provider guides](/dns) explain how providers handle names such as `managed._domainkey` and `_dmarc`.
 
-Keep one SPF record at each sending name. Add the AhaSend include to your existing record rather than adding a second record or dropping other senders. SPF also limits DNS lookups during evaluation; check the [SPF rules](https://www.rfc-editor.org/rfc/rfc7208.html#section-4.6.4) before stacking many providers.
+When the return-path record from your domain page is in place, AhaSend uses the return-path domain as the envelope sender. That domain points to AhaSend, so SPF passes without an AhaSend include in your own SPF record. Add the include only when the domain has no return-path record. Keep one SPF record at each sending name: add the include to your existing record rather than adding a second record or dropping other senders. SPF also limits DNS lookups during evaluation; check the [SPF rules](https://www.rfc-editor.org/rfc/rfc7208.html#section-4.6.4) before stacking many providers.
 
 Managed DKIM uses the records AhaSend supplies; publish both active and standby selectors as explained in [domain setup](/domains). A different provider can use a different selector on the same domain. Do not overwrite a live selector simply to make room for the migration.
 
@@ -31,7 +31,7 @@ Managed DKIM uses the records AhaSend supplies; publish both active and standby 
 
 Alignment means the domain that passed SPF or DKIM matches the visible From domain under the policy's rules. Relaxed alignment can allow related subdomains under the same organizational domain; strict alignment requires an exact match. A passing SPF result for an unrelated return-path domain alone will not pass DMARC.
 
-For a sender such as `receipts@notify.example.com`, check the actual From domain, DKIM `d=` domain and envelope sender domain in a received message. Publishing a record at `example.com` does not automatically create every record needed at `notify.example.com`: SPF and DKIM must exist at the subdomain. DMARC is different. Receivers, and AhaSend's DNS check, look for `_dmarc.notify.example.com` first and fall back to `_dmarc.example.com` when it is missing, so one root-domain DMARC record covers all your sending subdomains, unless you want a subdomain to have its own policy or reports.
+For a sender such as `receipts@notify.example.com`, check the actual From domain, DKIM `d=` domain and envelope sender domain in a received message. Publishing a record at `example.com` does not automatically create every record needed at `notify.example.com`: the return-path and DKIM records must exist at the subdomain. DMARC is different. Receivers, and AhaSend's DNS check, look for `_dmarc.notify.example.com` first and fall back to `_dmarc.example.com` when it is missing, so one root-domain DMARC record covers all your sending subdomains, unless you want a subdomain to have its own policy or reports.
 
 ## Which DMARC policy should I choose?
 

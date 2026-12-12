@@ -24,7 +24,7 @@ Cascade writes and runs code, but it can't verify your domain or create your cre
 
 <Steps>
   <Step title="Verify a Sending Domain">
-    Add the SPF, DKIM, and DMARC records from the [domain setup guide](/domains), then confirm the domain is verified before sending.
+    Add the return-path, DKIM and DMARC records from the [domain setup guide](/domains), then confirm the domain is verified before sending.
   </Step>
   <Step title="Create an API Key">
     Follow the [API credentials guide](/send-api/credentials) and use a domain scope such as `messages:send:{example.com}` instead of `messages:send:all`: if it leaks, the damage is limited to one domain's outbound mail. Domain-specific [scopes](/api-reference/scopes) are written with the curly braces around the domain. Grab your **account ID** too.
