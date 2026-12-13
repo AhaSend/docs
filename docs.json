@@ -273,7 +273,12 @@
                 "group": "Contact Fields",
                 "icon": "id-card",
                 "pages": [
-                  "api-reference/contact-fields/overview"
+                  "api-reference/contact-fields/overview",
+                  "api-reference/contact-fields/get-contact-fields",
+                  "api-reference/contact-fields/get-contact-field",
+                  "api-reference/contact-fields/create-contact-field",
+                  "api-reference/contact-fields/update-contact-field",
+                  "api-reference/contact-fields/delete-contact-field"
                 ]
               },
               {
@@ -312,14 +317,42 @@
                 "group": "Events",
                 "icon": "wave-square",
                 "pages": [
-                  "api-reference/events/overview"
+                  "api-reference/events/overview",
+                  "api-reference/events/send-event",
+                  "api-reference/events/send-event-batch",
+                  "api-reference/events/get-events",
+                  "api-reference/events/get-event-names",
+                  "api-reference/events/get-event-name",
+                  "api-reference/events/save-event-name",
+                  "api-reference/events/delete-event-name"
                 ]
               },
               {
                 "group": "Automations",
                 "icon": "diagram-project",
                 "pages": [
-                  "api-reference/automations/overview"
+                  "api-reference/automations/overview",
+                  "api-reference/automations/get-automations",
+                  "api-reference/automations/create-automation",
+                  "api-reference/automations/get-automation",
+                  "api-reference/automations/update-automation",
+                  "api-reference/automations/delete-automation",
+                  "api-reference/automations/publish-automation",
+                  "api-reference/automations/pause-automation",
+                  "api-reference/automations/resume-automation",
+                  "api-reference/automations/stop-automation",
+                  "api-reference/automations/cancel-automation-runs",
+                  "api-reference/automations/test-automation",
+                  "api-reference/automations/preview-automation",
+                  "api-reference/automations/simulate-automation",
+                  "api-reference/automations/get-automation-versions",
+                  "api-reference/automations/get-automation-statistics",
+                  "api-reference/automations/get-automation-runs",
+                  "api-reference/automations/get-automation-run",
+                  "api-reference/automations/cancel-automation-run",
+                  "api-reference/automations/skip-automation-run-wait",
+                  "api-reference/automations/send-automation-run-event",
+                  "api-reference/automations/get-contact-automation-runs"
                 ]
               },
               {

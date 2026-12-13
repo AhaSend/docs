@@ -1,0 +1,33 @@
+---
+title: "Create an Automation via the API"
+sidebarTitle: "Create Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations"
+description: "Create an AhaSend automation from a name, a type, a time zone and an optional first draft. The draft can be unfinished, and the answer lists its problems."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API creates an automation in the state `draft`. Access requires `automations:write`.
+
+**Fields:**
+- `name` and `type` are required. Names do not have to be unique in an account.
+- `type` is `marketing` or `transactional`. See [Marketing and transactional automations](/automations#marketing-and-transactional-automations).
+- `timezone` is the IANA time zone that the relative times and days of the definition's conditions are read in. Without it, or with `null`, it is `UTC`.
+- `definition` is the first draft. Without it, the automation has no draft until [Update Automation](/api-reference/automations/update-automation) gives it one. See [The definition](/api-reference/automations/overview#the-definition).
+
+**Drafts:**
+- A draft can be unfinished. A definition with no fault of structure is saved, and the answer's `problems` names what the draft lacks, or holds that a publish refuses, each with its path.
+- A definition with a fault of structure answers `400`, and the message names each problem by its path. See [Faults and problems](/api-reference/automations/overview#faults-and-problems).
+- [Publish Automation](/api-reference/automations/publish-automation) makes the automation `active`.
+
+**Refusals:**
+- The API answers `409` when the account already has 100 automations, deleted ones not counted, or when the automation could not be written now: `The automation is being changed. Try again in a moment.` See [Conflicts](/api-reference/automations/overview#conflicts).
+
+This operation accepts an `Idempotency-Key` header. A `2xx` answer is stored, so a retry with the same key creates no second automation. Unlike most operations, a `4xx` answer is not stored: it releases the key, so a retry with the same key runs again, for example after you delete an automation. See [Idempotency](/api-reference/automations/overview#idempotency).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

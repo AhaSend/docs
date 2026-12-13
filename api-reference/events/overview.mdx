@@ -13,13 +13,13 @@ The AhaSend Events API stores the events of your contacts, which start, steer an
 
 ## Send an event
 
-Send Event stores one event and answers `202` with an `event_receipt`: the `id` of the stored event, the `contact_id` of its contact and `dispatched`, which is `false` for an event that is stored only because it happened too long ago. [Events](/automations/events#send-an-event) has an example.
+[Send Event](/api-reference/events/send-event) stores one event and answers `202` with an `event_receipt`: the `id` of the stored event, the `contact_id` of its contact and `dispatched`, which is `false` for an event that is stored only because it happened too long ago. [Events](/automations/events#send-an-event) has an example.
 
 A refused event answers `400`, and the `message` gives the reason, such as a value that does not fit the type of its field: `data.total must be a number, or text that is a number, such as "12.50"`.
 
 ## Send events in a batch
 
-Send Events in a Batch stores up to 100 events, in `data`.
+[Send Events in a Batch](/api-reference/events/send-event-batch) stores up to 100 events, in `data`.
 
 ```bash
 curl -X POST "https://api.ahasend.com/v2/accounts/{account_id}/events/batch" \
@@ -33,7 +33,7 @@ curl -X POST "https://api.ahasend.com/v2/accounts/{account_id}/events/batch" \
   }'
 ```
 
-AhaSend checks each event alone, as Send Event checks it, so a refused event does not stop the others. The answer is `202`, with the count of stored and failed events and one result per event, in the order of the request:
+AhaSend checks each event alone, as [Send Event](/api-reference/events/send-event) checks it, so a refused event does not stop the others. The answer is `202`, with the count of stored and failed events and one result per event, in the order of the request:
 
 ```json
 {
@@ -57,7 +57,7 @@ A batch answers `400` only when the request is not one object with `data`, or ha
 
 ## Contact refusals
 
-An event names its contact as [Events](/automations/events#name-the-contact) explains. These events are refused, with a `400` from Send Event or a `failed` result in a batch:
+An event names its contact as [Events](/automations/events#name-the-contact) explains. These events are refused, with a `400` from [Send Event](/api-reference/events/send-event) or a `failed` result in a batch:
 
 | Request | `message` or `reason` |
 |---|---|
@@ -69,7 +69,7 @@ An event names its contact as [Events](/automations/events#name-the-contact) exp
 
 ## List events
 
-List Events returns the stored events of a contact, of an event name or of both, latest received first. Name the contact with one of `contact_id`, `email` and `external_id`, and the event name with `event`. `from_time` and `to_time` bound the time that AhaSend received the events, both included. A contact that the account does not have answers `404`.
+[List Events](/api-reference/events/get-events) returns the stored events of a contact, of an event name or of both, latest received first. Name the contact with one of `contact_id`, `email` and `external_id`, and the event name with `event`. `from_time` and `to_time` bound the time that AhaSend received the events, both included. A contact that the account does not have answers `404`.
 
 A read that takes more than 15 seconds stops with `503`. Narrow the window with `from_time` and `to_time`, and try again.
 
@@ -79,27 +79,27 @@ Events are kept for a limited time ([Limits](/automations#limits)). Each page gi
 
 An `event_name` holds the `name`, the types of its fields in `fields` and `last_event_on`, the day in UTC of the name's last event.
 
-- List Event Names returns all event names of the account in one answer, by name: the names that it has stored events of, and the names that it saved.
-- Get Event Name returns one name.
-- Save Event Name saves a name with the types of its fields. The types replace all the types that the name had, and an empty `fields` saves the name without types.
-- Delete Event Name answers `409` for a name with a `last_event_on`. For a saved name, the message says from when on the name can be deleted; for a name that was not saved, it says when the name leaves the list by itself. [The Events pages](/automations/events#the-events-pages) explains which names can be deleted.
+- [List Event Names](/api-reference/events/get-event-names) returns all event names of the account in one answer, by name: the names that it has stored events of, and the names that it saved.
+- [Get Event Name](/api-reference/events/get-event-name) returns one name.
+- [Save Event Name](/api-reference/events/save-event-name) saves a name with the types of its fields. The types replace all the types that the name had, and an empty `fields` saves the name without types.
+- [Delete Event Name](/api-reference/events/delete-event-name) answers `409` for a name with a `last_event_on`. For a saved name, the message says from when on the name can be deleted; for a name that was not saved, it says when the name leaves the list by itself. [The Events pages](/automations/events#the-events-pages) explains which names can be deleted.
 
 ## Request size
 
-The request body of Send Event and Save Event Name is at most 64,000 bytes, and that of Send Events in a Batch at most 500,000 bytes. A larger body answers `413`.
+The request body of [Send Event](/api-reference/events/send-event) and [Save Event Name](/api-reference/events/save-event-name) is at most 64,000 bytes, and that of [Send Events in a Batch](/api-reference/events/send-event-batch) at most 500,000 bytes. A larger body answers `413`.
 
 ## Status codes
 
 | Status | Cause |
 |--------|-------|
-| `202` | Send Event stored the event, or Send Events in a Batch checked its events. |
+| `202` | [Send Event](/api-reference/events/send-event) stored the event, or [Send Events in a Batch](/api-reference/events/send-event-batch) checked its events. |
 | `400` | The request cannot be read, or an event, a query, a name or a field type is refused. |
-| `404` | The account has no such contact (List Events) or event name (Get Event Name, Delete Event Name). |
-| `409` | Delete Event Name: the name has a `last_event_on`. Send Event and Send Events in a Batch: a request with the same `Idempotency-Key` is still in progress. |
+| `404` | The account has no such contact ([List Events](/api-reference/events/get-events)) or event name ([Get Event Name](/api-reference/events/get-event-name), [Delete Event Name](/api-reference/events/delete-event-name)). |
+| `409` | [Delete Event Name](/api-reference/events/delete-event-name): the name has a `last_event_on`. [Send Event](/api-reference/events/send-event) and [Send Events in a Batch](/api-reference/events/send-event-batch): a request with the same `Idempotency-Key` is still in progress. |
 | `413` | The request body is too large; see [Request size](#request-size). |
 | `422` | The `Idempotency-Key` was used with a different request. |
 | `429` | Too many requests. See [API rate limits](/api-reference/rate-limits). |
-| `503` | List Events could not read the events in time. |
+| `503` | [List Events](/api-reference/events/get-events) could not read the events in time. |
 
 Do not use the `message` to tell the cases apart.
 
@@ -107,16 +107,28 @@ Do not use the `message` to tell the cases apart.
 
 | Scope | Operations |
 |-------|------------|
-| `events:send` | Send Event, Send Events in a Batch |
-| `events:read` | List Event Names, Get Event Name, and List Events with `contacts:read` |
-| `events:write` | Save Event Name |
-| `events:delete` | Delete Event Name |
+| `events:send` | [Send Event](/api-reference/events/send-event), [Send Events in a Batch](/api-reference/events/send-event-batch) |
+| `events:read` | [List Event Names](/api-reference/events/get-event-names), [Get Event Name](/api-reference/events/get-event-name), and [List Events](/api-reference/events/get-events) with `contacts:read` |
+| `events:write` | [Save Event Name](/api-reference/events/save-event-name) |
+| `events:delete` | [Delete Event Name](/api-reference/events/delete-event-name) |
 
-List Events returns the data of contacts, so it needs `contacts:read` as well as `events:read`. Sending events does not. See [Permission scopes](/api-reference/scopes#events).
+[List Events](/api-reference/events/get-events) returns the data of contacts, so it needs `contacts:read` as well as `events:read`. Sending events does not. See [Permission scopes](/api-reference/scopes#events).
 
 ## Idempotency
 
-Send Event and Send Events in a Batch accept an `Idempotency-Key` header. A request with a key stores its events at most once. Its `202` and `400` answers are stored and replayed with `Idempotent-Replayed: true`. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+[Send Event](/api-reference/events/send-event) and [Send Events in a Batch](/api-reference/events/send-event-batch) accept an `Idempotency-Key` header. A request with a key stores its events at most once. Its `202` and `400` answers are stored and replayed with `Idempotent-Replayed: true`. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+
+## API operations
+
+| Task | Endpoint reference |
+|---|---|
+| Store an event of a contact | [Send Event](/api-reference/events/send-event) |
+| Store up to 100 events in one request | [Send Events in a Batch](/api-reference/events/send-event-batch) |
+| Read the stored events of a contact or an event name | [List Events](/api-reference/events/get-events) |
+| List the event names of the account | [List Event Names](/api-reference/events/get-event-names) |
+| Read an event name and the types of its fields | [Get Event Name](/api-reference/events/get-event-name) |
+| Save an event name with the types of its fields | [Save Event Name](/api-reference/events/save-event-name) |
+| Delete an event name | [Delete Event Name](/api-reference/events/delete-event-name) |
 
 ## Related guides
 

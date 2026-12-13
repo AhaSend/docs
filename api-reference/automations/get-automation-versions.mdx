@@ -1,0 +1,21 @@
+---
+title: "List the Versions of an Automation via the API"
+sidebarTitle: "List Automation Versions"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/automations/{automation_id}/versions"
+description: "List the versions of an AhaSend automation, newest first: its draft, its published version and the versions that a later publish retired."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the automation's versions, newest first: its draft, its published version and the versions that a publish retired. Access requires `automations:read`.
+
+The copies of a draft that test runs use are left out. A version is `draft`, `validating`, `published` or `retired`. See [Versions and deletes](/api-reference/automations/overview#versions-and-deletes).
+
+Pages use cursors: send `after` or `before`, not both.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Automation](/api-reference/automations/get-automation).
+- [Automations API overview](/api-reference/automations/overview), [Draft and live versions](/automations#draft-and-live-versions), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

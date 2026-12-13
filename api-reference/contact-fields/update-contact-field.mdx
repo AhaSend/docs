@@ -1,0 +1,23 @@
+---
+title: "Update a Contact Field via the API"
+sidebarTitle: "Update Contact Field"
+openapi: "/openapi.yaml PUT /v2/accounts/{account_id}/contact-fields/{key}"
+description: "Change the label of a contact field in your AhaSend account. The label is the only property that changes: the key and the type of a field stay as they are."
+---
+
+
+The AhaSend API changes the label of a contact field. Access requires `contact-fields:write`.
+
+`{key}` is the key of the field. A key that the account has no field for answers `404`.
+
+**Fields:**
+- `label` is required and cannot be empty. It follows the rules of the label in [Create Contact Field](/api-reference/contact-fields/create-contact-field).
+- The label is the only property that changes. A body with `type` is refused with `400`, also when it names the type that the field has, with the message `A field's type cannot change. Delete the field and create it again with the new type.`
+- A body with `key` is refused with `400`, because `key` is not writable.
+
+A label that, in lower case with spaces as underscores, matches the label of another field in that form or the key of another field answers `409`. See [Rename a field](/api-reference/contact-fields/overview#rename-a-field).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Contact Field](/api-reference/contact-fields/get-contact-field).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

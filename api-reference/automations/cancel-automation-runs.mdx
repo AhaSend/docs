@@ -1,0 +1,21 @@
+---
+title: "Cancel the Runs of an Automation via the API"
+sidebarTitle: "Cancel Automation Runs"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/cancel-runs"
+description: "End every live run of an AhaSend automation as cancelled, test runs included. The runs end shortly after the answer, and the state does not change."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API ends every live run of the automation as `cancelled`, test runs included. Access requires `automations:write`.
+
+The answer is `202`, and the runs end shortly after it. The state of the automation does not change. To stop new runs too, use [Pause Automation](/api-reference/automations/pause-automation) or [Stop Automation](/api-reference/automations/stop-automation). To end one run, use [Cancel Automation Run](/api-reference/automations/cancel-automation-run).
+
+An automation that could not be written now answers `409` with `The automation is being changed. Try again in a moment.`
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Automation Runs](/api-reference/automations/get-automation-runs).
+- [Automations API overview](/api-reference/automations/overview), [Run statuses](/automations/reports#run-statuses), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

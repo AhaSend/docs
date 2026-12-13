@@ -1,0 +1,20 @@
+---
+title: "Delete a Contact Field via the API"
+sidebarTitle: "Delete Contact Field"
+openapi: "/openapi.yaml DELETE /v2/accounts/{account_id}/contact-fields/{key}"
+description: "Delete a contact field from your AhaSend account and its values from every contact. A field that a segment or an automation uses cannot be deleted."
+---
+
+
+The AhaSend API deletes a contact field. Access requires `contact-fields:delete`.
+
+The field goes at once, and AhaSend removes its values from every contact in the background. Until that is done, its key cannot be used for a new field. Emails and templates that print the field are not checked: the value prints empty.
+
+A field that a live segment, or an automation that is not deleted, uses cannot be deleted. The API answers `409`, and the message names them: `Used by segments: A, B. Change those segments first.` or `Used by automations: A, B. Change those automations first.` See [Delete a field](/api-reference/contact-fields/overview#delete-a-field).
+
+A key that the account has no field for answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Contact Fields](/api-reference/contact-fields/get-contact-fields).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [Custom fields](/campaigns/contacts-and-lists#custom-fields), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

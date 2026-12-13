@@ -10,6 +10,8 @@ The AhaSend API returns one contact of the account. Access requires `contacts:re
 
 `{id_or_email}` is the contact ID or its email address. A value in UUID form is read as the ID. Percent-encode an email address exactly once, so `user+tag@example.com` becomes `user%2Btag%40example.com`. The official SDKs encode it for you. See [Name a contact in the path](/api-reference/contacts/overview#name-a-contact-in-the-path).
 
+`external_id` is your own ID for the contact, or `null` when it has none. The path does not take it: to find a contact by its external ID, use the `external_id` filter of [List Contacts](/api-reference/contacts/get-contacts).
+
 The contact does not show its lists. To read them, use [List Contact's Lists](/api-reference/lists/get-contact-lists).
 
 ## Related guides

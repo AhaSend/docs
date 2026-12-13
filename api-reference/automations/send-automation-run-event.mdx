@@ -1,0 +1,27 @@
+---
+title: "Send an Event to a Test Run via the API"
+sidebarTitle: "Send Automation Run Event"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/runs/{run_id}/event"
+description: "Give an AhaSend automation test run that waits for an event that event, with its data, so that the run goes on by its received exit. No event is stored."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API gives a test run at a `wait_for_event` step that has not received its event that event, with `data`, and the run goes on by `received`. Access requires `automations:write`.
+
+**Request:**
+- `step_id` is required. Name the step that the run waits in, so that a request that is sent again after the run moved on changes nothing.
+- `data` is the event's data, with the limits of the `data` of [Send Event](/api-reference/events/send-event). It is converted to the types of the event's name as [Send Event](/api-reference/events/send-event) converts it, and a value that does not fit is refused. Data that does not pass the step's filter after the conversion answers `400`.
+
+**The event:**
+- The event is for this run alone: it is not stored, and it starts, wakes or ends no other run. It fills `events.<step_id>` of the run data as a stored event does, and it happened at the time on the run's clock.
+- The event ends this run where a stored event would: as `exited` when the version has an `exit_on` rule for it, or by a built-in exit of a marketing automation, and as `failed` when it takes the run data over 256 KB. The message of the answer says so when the event ended the run.
+
+The API answers `409` when the run is not a test run, is not `active` or is not at `step_id`, when its step is not a `wait_for_event` step, or when the step has received its event already. See [Test runs](/api-reference/automations/overview#test-runs).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Skip Automation Run Wait](/api-reference/automations/skip-automation-run-wait).
+- [Automations API overview](/api-reference/automations/overview), [Testing](/automations/testing), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

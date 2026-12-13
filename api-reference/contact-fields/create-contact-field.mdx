@@ -1,0 +1,29 @@
+---
+title: "Create a Contact Field via the API"
+sidebarTitle: "Create Contact Field"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/contact-fields"
+description: "Add a contact field to your AhaSend account with a key, a type and a label, so that your contacts can hold values for it in their attributes."
+---
+
+
+The AhaSend API adds a contact field to the account, so that contacts can hold values under its key in `attributes`. Access requires `contact-fields:write`.
+
+**Fields:**
+- `key` and `type` are required. The key and the type never change.
+- `key` cannot be a reserved key, the key of another field, or the label of another field in lower case with spaces as underscores. It also cannot be the key of a deleted field whose values are still being removed from the contacts. [Custom fields](/campaigns/contacts-and-lists#custom-fields) has the rules of a key and lists the reserved keys.
+- `type` is `string`, `number`, `boolean`, `date` or `timestamp`.
+- `label` is the name of the field in the dashboard and in contact imports. A `label` that you leave out, send as `null` or leave empty makes the key the label. In lower case with spaces as underscores, the label cannot be a built-in field, the label of another field in that form, or the key of another field.
+- A property that you cannot write is refused with `400`.
+
+**Refusals:**
+- A key, a type or a label that the rules refuse answers `400`.
+- The API answers `409` when another field has the key, when the key or the label matches another field, when a field with the key is still being removed from the contacts, or when the account has 100 fields. See [Status codes](/api-reference/contact-fields/overview#status-codes).
+
+A new field answers `201` with the field.
+
+This operation accepts an `Idempotency-Key` header. Unlike most operations, it stores only a `2xx` answer: a `4xx` releases the key, so a retry with the same key runs again, for example after you delete a field. See [Idempotency](/api-reference/contact-fields/overview#idempotency).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [Custom fields](/campaigns/contacts-and-lists#custom-fields), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

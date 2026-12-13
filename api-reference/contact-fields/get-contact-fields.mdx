@@ -1,0 +1,18 @@
+---
+title: "List Contact Fields via the API"
+sidebarTitle: "List Contact Fields"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/contact-fields"
+description: "List every contact field of your AhaSend account with its key, label and type, in the order that the dashboard shows them, in one answer without pages."
+---
+
+
+The AhaSend API returns every contact field of the account, in the order that the dashboard shows them. Access requires `contact-fields:read`.
+
+An account has at most 100 fields, so the answer has no pages. Each field gives its `key`, its `label` and its `type`. See [The contact field object](/api-reference/contact-fields/overview#the-contact-field-object).
+
+A contact holds the values of the fields in its `attributes`. To read them, use [Get Contact](/api-reference/contacts/get-contact).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Create Contact Field](/api-reference/contact-fields/create-contact-field).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [Custom fields](/campaigns/contacts-and-lists#custom-fields), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

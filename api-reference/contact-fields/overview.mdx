@@ -26,27 +26,27 @@ The AhaSend Contact Fields API manages the contact fields of your account: the f
 | `label` | The name of the field in the dashboard, in contact imports and in contact exports |
 | `type` | How the values are stored: `string`, `number`, `boolean`, `date` or `timestamp`. It never changes. [Attributes](/api-reference/contacts/overview#attributes) gives the value that each type takes. |
 
-List Contact Fields returns all fields of the account in one answer, with no pages, in the order of the dashboard and then by key.
+[List Contact Fields](/api-reference/contact-fields/get-contact-fields) returns all fields of the account in one answer, with no pages, in the order of the dashboard and then by key.
 
 ## Create a field
 
-Create Contact Field takes the `key`, the `type` and an optional `label`, and sets the key and the label separately. A `label` that is left out, `null` or empty makes the key the label. A new field answers `201` with the field.
+[Create Contact Field](/api-reference/contact-fields/create-contact-field) takes the `key`, the `type` and an optional `label`, and sets the key and the label separately. A `label` that is left out, `null` or empty makes the key the label. A new field answers `201` with the field.
 
 ## Rename a field
 
-Update Contact Field changes the label, and only the label. A body with `type` answers `400`, also when it names the type that the field has, with the message `A field's type cannot change. Delete the field and create it again with the new type.` A body with `key` answers `400`, because `key` is not writable. An empty `label` is refused.
+[Update Contact Field](/api-reference/contact-fields/update-contact-field) changes the label, and only the label. A body with `type` answers `400`, also when it names the type that the field has, with the message `A field's type cannot change. Delete the field and create it again with the new type.` A body with `key` answers `400`, because `key` is not writable. An empty `label` is refused.
 
 ## Delete a field
 
-Delete Contact Field answers `409` while a segment or an automation uses the field. The message names them: `Used by segments: A, B. Change those segments first.` or `Used by automations: A, B. Change those automations first.` Change or delete them, then retry.
+[Delete Contact Field](/api-reference/contact-fields/delete-contact-field) answers `409` while a segment or an automation uses the field. The message names them: `Used by segments: A, B. Change those segments first.` or `Used by automations: A, B. Change those automations first.` Change or delete them, then retry.
 
 ## Status codes
 
 | Status | Cause |
 |--------|-------|
-| `400` | The body cannot be read, has a property that is not writable or lacks a required one, or has a key, a label or a type that the rules refuse. On Update Contact Field, also a body with `type`. |
+| `400` | The body cannot be read, has a property that is not writable or lacks a required one, or has a key, a label or a type that the rules refuse. On [Update Contact Field](/api-reference/contact-fields/update-contact-field), also a body with `type`. |
 | `404` | The account has no field with the key in the path: `contact field not found`. |
-| `409` | Create Contact Field: another field has the key, the key or the label matches the label or the key of another field, a field with the key is still being removed from the contacts, the account has as many fields as it can have, or a request with the same `Idempotency-Key` is still in progress. Update Contact Field: the label matches the label or the key of another field. Delete Contact Field: a segment or an automation uses the field. |
+| `409` | [Create Contact Field](/api-reference/contact-fields/create-contact-field): another field has the key, the key or the label matches the label or the key of another field, a field with the key is still being removed from the contacts, the account has as many fields as it can have, or a request with the same `Idempotency-Key` is still in progress. [Update Contact Field](/api-reference/contact-fields/update-contact-field): the label matches the label or the key of another field. [Delete Contact Field](/api-reference/contact-fields/delete-contact-field): a segment or an automation uses the field. |
 | `422` | The `Idempotency-Key` was used with a different request. |
 
 Do not use the `message` to tell the cases apart.
@@ -55,15 +55,25 @@ Do not use the `message` to tell the cases apart.
 
 | Scope | Operations |
 |-------|------------|
-| `contact-fields:read` | List Contact Fields, Get Contact Field |
-| `contact-fields:write` | Create Contact Field, Update Contact Field |
-| `contact-fields:delete` | Delete Contact Field |
+| `contact-fields:read` | [List Contact Fields](/api-reference/contact-fields/get-contact-fields), [Get Contact Field](/api-reference/contact-fields/get-contact-field) |
+| `contact-fields:write` | [Create Contact Field](/api-reference/contact-fields/create-contact-field), [Update Contact Field](/api-reference/contact-fields/update-contact-field) |
+| `contact-fields:delete` | [Delete Contact Field](/api-reference/contact-fields/delete-contact-field) |
 
 Writing the values of contact fields on a contact needs the `contacts` scopes, not a `contact-fields` scope. See [Permission scopes](/api-reference/scopes#contact-fields).
 
 ## Idempotency
 
-Create Contact Field accepts an `Idempotency-Key` header. A `2xx` answer is stored, so a retry with the same key creates no second field. Unlike most operations, a `4xx` answer is not stored: it releases the key, so a retry with the same key runs again, for example after you delete a field. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+[Create Contact Field](/api-reference/contact-fields/create-contact-field) accepts an `Idempotency-Key` header. A `2xx` answer is stored, so a retry with the same key creates no second field. Unlike most operations, a `4xx` answer is not stored: it releases the key, so a retry with the same key runs again, for example after you delete a field. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+
+## API operations
+
+| Task | Endpoint reference |
+|---|---|
+| List the contact fields of the account | [List Contact Fields](/api-reference/contact-fields/get-contact-fields) |
+| Read a contact field | [Get Contact Field](/api-reference/contact-fields/get-contact-field) |
+| Add a contact field | [Create Contact Field](/api-reference/contact-fields/create-contact-field) |
+| Change the label of a contact field | [Update Contact Field](/api-reference/contact-fields/update-contact-field) |
+| Delete a contact field and its values | [Delete Contact Field](/api-reference/contact-fields/delete-contact-field) |
 
 ## Related guides
 

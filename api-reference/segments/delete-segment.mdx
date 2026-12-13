@@ -10,7 +10,7 @@ The AhaSend API deletes one segment. Access requires `segments:delete`.
 
 After the delete, the segment cannot be read, and its members are removed shortly after. The contacts themselves stay.
 
-A campaign that still needs the segment, as an included or an excluded segment, blocks the delete with `409`. Campaigns in `draft`, `validating`, `scheduled`, `sending`, `paused` or `waiting_for_review` block it. Campaigns in `sent`, `failed` or `canceled` do not. A segment that is being changed also answers `409`. See [Conflicts](/api-reference/segments/overview#conflicts).
+A campaign that still needs the segment, as an included or an excluded segment, blocks the delete with `409`. Campaigns in `draft`, `validating`, `scheduled`, `sending`, `paused` or `waiting_for_review` block it. Campaigns in `sent`, `failed` or `canceled` do not. An [automation](/automations#what-automations-protect) that uses the segment also blocks the delete, with a message that names the automations: `Used by automations: A, B. Change those automations first.` A segment that is being changed also answers `409`. See [Conflicts](/api-reference/segments/overview#conflicts).
 
 A second delete of the same segment answers `404`.
 

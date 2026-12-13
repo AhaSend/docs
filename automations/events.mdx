@@ -13,7 +13,7 @@ An event is something that a contact did, such as `order.created`, with an optio
 
 ## Send an event
 
-Send each event with Send Event. The API key needs the `events:send` scope; the [Events API overview](/api-reference/events/overview#scopes) says which scopes each operation needs, and [Permission scopes](/api-reference/scopes#events) what each scope grants.
+Send each event with [Send Event](/api-reference/events/send-event). The API key needs the `events:send` scope; the [Events API overview](/api-reference/events/overview#scopes) says which scopes each operation needs, and [Permission scopes](/api-reference/scopes#events) what each scope grants.
 
 ```bash
 curl -X POST "https://api.ahasend.com/v2/accounts/{account_id}/events" \
@@ -82,7 +82,7 @@ An event with a value that does not fit its type is refused, and the reason name
 
 ## Send events in a batch
 
-Send Events in a Batch takes a limited number of events in one request ([Events API overview](/api-reference/events/overview#send-events-in-a-batch)). AhaSend checks each event alone, so a refused event does not stop the others, and the answer gives the result of each event. The rate of batch requests is limited too; see [API rate limits](/api-reference/rate-limits#event-batches).
+[Send Events in a Batch](/api-reference/events/send-event-batch) takes a limited number of events in one request ([Events API overview](/api-reference/events/overview#send-events-in-a-batch)). AhaSend checks each event alone, so a refused event does not stop the others, and the answer gives the result of each event. The rate of batch requests is limited too; see [API rate limits](/api-reference/rate-limits#event-batches).
 
 ## How long events are kept
 

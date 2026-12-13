@@ -1,0 +1,27 @@
+---
+title: "Save an Event Name via the API"
+sidebarTitle: "Save Event Name"
+openapi: "/openapi.yaml PUT /v2/accounts/{account_id}/events/names/{name}"
+description: "Save a custom event name in your AhaSend account with the types of the fields of its data, before its first event or after it. The types replace older ones."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API saves an event name with the types of the fields of its `data`, before the name's first event or after it. Access requires `events:write`.
+
+**Fields:**
+- `fields` is required. It gives the type of each field of `data`, by the field's name: `string`, `number`, `boolean` or `date`. An empty `fields` saves the name without types. [Field types](/automations/events#field-types) says what each type takes and stores.
+- The types replace all the types that the name had.
+- The types hold for the events that come after the save. Stored events, and the data of runs, stay as they are.
+
+**Refusals:**
+- A name follows the rules of the `event` of [Send Event](/api-reference/events/send-event). An account has at most 500 names, the saved ones included, and a new name is refused when the account has them all.
+- A refused request answers `400`, and the message names every fault of the name (`name`) and of the fields (`fields.total`).
+- A request body over 64,000 bytes answers `413`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Event Name](/api-reference/events/get-event-name).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

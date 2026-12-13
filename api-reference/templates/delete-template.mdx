@@ -10,6 +10,8 @@ The AhaSend API deletes a transactional template. Access requires `templates:del
 
 After the delete, [Create Template Message](/api-reference/messages/create-template-message) refuses the template with `404`.
 
+A template that an [automation](/automations#what-automations-protect) uses cannot be deleted. The API answers `409`, and the message names the automations: `Used by automations: A, B. Change those automations first.`
+
 ## Related guides
 
 - [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Templates](/api-reference/templates/get-templates).

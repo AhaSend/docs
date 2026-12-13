@@ -10,7 +10,7 @@ The AhaSend API permanently deletes one contact. Access requires `contacts:delet
 
 `{id_or_email}` is the contact ID or its email address. Percent-encode an email address exactly once. See [Name a contact in the path](/api-reference/contacts/overview#name-a-contact-in-the-path).
 
-The delete also removes the contact's unsubscribe record, its list memberships, its campaign recipient records, its opens and its clicks. You cannot undo it. Suppressions for complaints and other permanent suppressions do not change.
+The delete also removes the contact's automation runs, its unsubscribe record, its list memberships, its campaign recipient records, its opens and its clicks. AhaSend then removes the contact's stored events in the background. You cannot undo the delete. See [Deleted contacts](/automations/reports#deleted-contacts). Suppressions for complaints and other permanent suppressions do not change.
 
 To stop marketing email to a contact, unsubscribe it instead: use [Update Contact](/api-reference/contacts/update-contact) with `unsubscribed: true`. An unsubscribe keeps the record of the choice.
 

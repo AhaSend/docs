@@ -152,12 +152,12 @@ A segment write that meets another change answers `409` and changes nothing:
 
 | Operation | Cause | What to do |
 |-----------|-------|------------|
-| Create Segment | The account already has 100 segments. | Delete a segment, then retry. |
-| Create Segment | A list or campaign that the definition names is being changed: `The segment is being updated. Try again in a minute.` | Retry later. |
-| Update Segment, Delete Segment | The segment is being changed: `The segment is being updated. Try again in a minute.` | Retry later. |
-| Delete Segment | A campaign still needs the segment: `This segment cannot be deleted while a campaign is still using it.` | Remove the segment from the campaign, or wait until the campaign is `sent`, `failed` or `canceled`. |
-| Delete Segment | An automation uses the segment: `Used by automations: A, B. Change those automations first.` | Change those automations, then retry. |
-| Create Campaign, Update Campaign | A segment of the audience is being built again: `The campaign's audience is being updated. Try again in a minute.` | Retry later. The refusal is not stored, so a retry with the same `Idempotency-Key` runs again. |
+| [Create Segment](/api-reference/segments/create-segment) | The account already has 100 segments. | Delete a segment, then retry. |
+| [Create Segment](/api-reference/segments/create-segment) | A list or campaign that the definition names is being changed: `The segment is being updated. Try again in a minute.` | Retry later. |
+| [Update Segment](/api-reference/segments/update-segment), [Delete Segment](/api-reference/segments/delete-segment) | The segment is being changed: `The segment is being updated. Try again in a minute.` | Retry later. |
+| [Delete Segment](/api-reference/segments/delete-segment) | A campaign still needs the segment: `This segment cannot be deleted while a campaign is still using it.` | Remove the segment from the campaign, or wait until the campaign is `sent`, `failed` or `canceled`. |
+| [Delete Segment](/api-reference/segments/delete-segment) | An automation uses the segment: `Used by automations: A, B. Change those automations first.` | Change those automations, then retry. |
+| [Create Campaign](/api-reference/campaigns/create-campaign), [Update Campaign](/api-reference/campaigns/update-campaign) | A segment of the audience is being built again: `The campaign's audience is being updated. Try again in a minute.` | Retry later. The refusal is not stored, so a retry with the same `Idempotency-Key` runs again. |
 
 Do not use the `message` to tell the cases apart.
 

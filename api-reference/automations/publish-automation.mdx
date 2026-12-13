@@ -1,0 +1,32 @@
+---
+title: "Publish an Automation via the API"
+sidebarTitle: "Publish Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/publish"
+description: "Publish the draft of an AhaSend automation so that new runs start on it. A marketing draft with email steps waits for the content check of each email first."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API publishes the draft: new runs start on it, and the version that it replaces is `retired`, with its live runs finishing on it. Access requires `automations:write`.
+
+The first publish makes a `draft` automation `active`. A later publish changes the version and not the state. A publish leaves the automation's `revision` as it is.
+
+**Checks:**
+- A draft with any of the `problems` that [Get Automation](/api-reference/automations/get-automation) names is refused with `400`. The message names each problem by its path; see [Faults and problems](/api-reference/automations/overview#faults-and-problems).
+- Publish checks that each list, segment, template and domain that the draft names is one of the account's, that each sender domain is verified and not paused, and that no segment has failed.
+
+**Answers:**
+- A transactional automation, and a marketing automation with no email step, is published in the request, with `200`, after a check of the text of each email that was made for it in the dashboard.
+- A marketing automation with an email step has its email text checked in the request, as a campaign's is, and then waits for our automated content check of each email. The answer is `202`, with the draft `validating` and the published version still in use.
+- The draft is published when every email passes. When one does not, the draft is a `draft` again, and `check_note` names the step and says what to do. See [Drafts and publishing](/api-reference/automations/overview#drafts-and-publishing).
+
+**Revision and conflicts:**
+- The `If-Match` header works as in [Update Automation](/api-reference/automations/update-automation): a revision that is not the automation's current one answers `412`, and nothing changes. See [Revisions](/api-reference/automations/overview#revisions).
+- An automation with no draft answers `409` with `The automation has no draft. Save a draft first.` An automation that could not be written now also answers `409`, with `The automation is being changed. Try again in a moment.`
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Update Automation](/api-reference/automations/update-automation).
+- [Automations API overview](/api-reference/automations/overview), [Draft and live versions](/automations#draft-and-live-versions), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

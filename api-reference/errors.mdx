@@ -42,7 +42,7 @@ The AhaSend API uses standard HTTP status codes to indicate the success or failu
 
 - **200 OK** - Request succeeded
 - **201 Created** - Resource created successfully
-- **202 Accepted** - Message accepted for processing; inspect each recipient's status. Send Campaign also answers `202`, with the campaign in `validating`. Send Event answers `202` when it has stored the event, and Send Events in a Batch when it has checked its events, with a result for each. Publish Automation answers `202` while the content check of its emails runs, with the draft in `validating`, and Cancel Automation Runs answers `202` while the runs end
+- **202 Accepted** - Message accepted for processing; inspect each recipient's status. Send Campaign also answers `202`, with the campaign in `validating`. [Send Event](/api-reference/events/send-event) answers `202` when it has stored the event, and [Send Events in a Batch](/api-reference/events/send-event-batch) when it has checked its events, with a result for each. [Publish Automation](/api-reference/automations/publish-automation) answers `202` while the content check of its emails runs, with the draft in `validating`, and [Cancel Automation Runs](/api-reference/automations/cancel-automation-runs) answers `202` while the runs end
 
 ### 4xx client errors
 
@@ -188,7 +188,7 @@ The request conflicts with the current state of the resource.
 
 #### 412 Precondition Failed
 
-Update Automation and Publish Automation answer `412` when their `If-Match` header names a revision that is not the automation's current one, because another save came after your read. Nothing is changed. Read the automation again, and make the change on its current revision. See [Revisions](/api-reference/automations/overview#revisions).
+[Update Automation](/api-reference/automations/update-automation) and [Publish Automation](/api-reference/automations/publish-automation) answer `412` when their `If-Match` header names a revision that is not the automation's current one, because another save came after your read. Nothing is changed. Read the automation again, and make the change on its current revision. See [Revisions](/api-reference/automations/overview#revisions).
 
 ```json
 {
@@ -198,7 +198,7 @@ Update Automation and Publish Automation answer `412` when their `If-Match` head
 
 #### 413 Content Too Large
 
-Send Event, Send Events in a Batch and Save Event Name answer `413` when the request body is larger than they take. See [Request size](/api-reference/events/overview#request-size).
+[Send Event](/api-reference/events/send-event), [Send Events in a Batch](/api-reference/events/send-event-batch) and [Save Event Name](/api-reference/events/save-event-name) answer `413` when the request body is larger than they take. See [Request size](/api-reference/events/overview#request-size).
 
 ```json
 {
@@ -278,7 +278,7 @@ The service could not finish the request. Retry it later. When the response has 
 }
 ```
 
-**Events not read in time:** List Events and Simulate Automation answer `503` when they cannot read the events in time. For List Events, narrow the window with `from_time` and `to_time`, and try again. See the [Events API](/api-reference/events/overview#list-events) and [Automations API](/api-reference/automations/overview#preview-and-simulation) overviews.
+**Events not read in time:** [List Events](/api-reference/events/get-events) and [Simulate Automation](/api-reference/automations/simulate-automation) answer `503` when they cannot read the events in time. For [List Events](/api-reference/events/get-events), narrow the window with `from_time` and `to_time`, and try again. See the [Events API](/api-reference/events/overview#list-events) and [Automations API](/api-reference/automations/overview#preview-and-simulation) overviews.
 
 **Template changing:** the transactional template operations answer `503` with a `Retry-After` header when the template kept changing while the request ran, for example while it was edited in the dashboard. Retry the request after that delay.
 

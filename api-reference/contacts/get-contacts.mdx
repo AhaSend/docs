@@ -10,6 +10,7 @@ The AhaSend API returns the account's contacts, newest first. Access requires `c
 
 **Filters:**
 - `email` matches one email address exactly, after it is trimmed and changed to lowercase.
+- `external_id` matches one external ID exactly. See [External ID](/api-reference/contacts/overview#external-id).
 - `status` is `enabled`, `disabled` or `blocked`.
 - `subscribed` filters by the account-wide unsubscribe of the contact. It does not look at list memberships.
 - `from_time` and `to_time` limit the creation time. Both are RFC 3339 times, and both ends are included.

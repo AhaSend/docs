@@ -1,0 +1,22 @@
+---
+title: "Get an Automation via the API"
+sidebarTitle: "Get Automation"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/automations/{automation_id}"
+description: "Retrieve one AhaSend automation by ID with its published version, its draft, the definitions of both and the problems that a publish of the draft refuses."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns one automation with its published version, its draft and the draft's `problems`. Access requires `automations:read`.
+
+- `problems` is checked against the account's lists, campaigns and contact fields as they are at the time of the request. See [Faults and problems](/api-reference/automations/overview#faults-and-problems).
+- `revision` is the revision that you send in the `If-Match` header of [Update Automation](/api-reference/automations/update-automation) and [Publish Automation](/api-reference/automations/publish-automation). See [Revisions](/api-reference/automations/overview#revisions).
+
+To list the older versions, use [List Automation Versions](/api-reference/automations/get-automation-versions).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Update Automation](/api-reference/automations/update-automation).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).
