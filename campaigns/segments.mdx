@@ -1,7 +1,7 @@
 ---
 title: "Segments"
 sidebarTitle: "Segments"
-description: "Build AhaSend segments from rules over contact fields, lists and campaign activity, see who a campaign reaches, and send campaigns to segments or exclude them."
+description: "Build segments from rules over a contact's email, names, language, creation time and contact fields, lists and campaign activity, and send campaigns to them."
 icon: "filter"
 ---
 
@@ -36,7 +36,7 @@ An account can have up to 100 segments. A segment can have up to 50 rules, and u
 
 | Rule | What it matches |
 |---|---|
-| A contact field | Email, first name, last name, **Created** (the time the contact was created), or one of your [custom fields](/campaigns/contacts-and-lists#custom-fields), with the comparisons of the field's type, such as **Contains**, **Is after** or **Is empty**. |
+| A built-in field or a contact field | Email, first name, last name, language, **Created** (the time the contact was created), or one of your [contact fields](/campaigns/contacts-and-lists#custom-fields), with the comparisons of the field's type, such as **Contains**, **Is after** or **Is empty**. |
 | **List** | **Is a confirmed member of** or **Is not a confirmed member of** a list. |
 | **Campaign** | **Received**, **Did not receive**, **Opened**, **Did not open**, **Clicked** or **Did not click** one campaign. You can choose a campaign once it has started sending. **Did not open** and **Did not click** match only contacts who received the campaign. |
 | **Any campaign** | Received, opened or clicked any campaign since a relative time, such as "14 days ago". **Did not open** and **Did not click** match contacts who received a campaign since then and opened, or clicked, none. |
@@ -97,7 +97,7 @@ A contact that a campaign reaches through a list and a segment gets the email th
 
 On the segment's page, click **Delete**. The contacts of the segment are not deleted. A segment that an unfinished campaign sends to or excludes cannot be deleted.
 
-A segment also protects what its rules use. A list, a campaign or a custom field that a segment names in a rule cannot be deleted until you change or delete that segment. The message names the segments.
+A segment also protects what its rules use. A list, a campaign or a contact field that a segment names in a rule cannot be deleted until you change or delete that segment. The message names the segments.
 
 ## Segments through the API
 

@@ -258,6 +258,13 @@
                 ]
               },
               {
+                "group": "Contact Fields",
+                "icon": "id-card",
+                "pages": [
+                  "api-reference/contact-fields/overview"
+                ]
+              },
+              {
                 "group": "Lists",
                 "icon": "list-ul",
                 "pages": [

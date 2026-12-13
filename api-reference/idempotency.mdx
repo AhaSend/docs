@@ -94,8 +94,10 @@ When you make a request with an `Idempotency-Key` header:
 | `POST /v2/accounts/{account_id}/campaigns/{campaign_id}/test` |
 | `POST /v2/accounts/{account_id}/contacts` |
 | `POST /v2/accounts/{account_id}/contacts/batch` |
+| `POST /v2/accounts/{account_id}/contact-fields` |
 | `POST /v2/accounts/{account_id}/lists` |
 | `POST /v2/accounts/{account_id}/lists/{list_id}/contacts/batch` |
+| `POST /v2/accounts/{account_id}/segments` |
 | `POST /v2/accounts/{account_id}/members` |
 | `POST /v2/accounts/{account_id}/sub-accounts` |
 | `POST /v2/accounts/{account_id}/sub-accounts/{sub_account_id}/api-keys` |
@@ -271,7 +273,7 @@ The API responds differently based on the idempotency key status:
   </Tab>
 
   <Tab title="Failed Original">
-    **Replayed**: on ordinary idempotent operations, deterministic `2xx` and `4xx` outcomes produced after the idempotency middleware are stored and replayed. Authentication failures, IP allow list failures and the rate-limit `429` happen before that middleware and are not stored. API key creation stores a successful `201` only; a controller-produced `4xx` leaves the key in progress until its lease expires. [Test Campaign](/api-reference/campaigns/test-campaign) stores a `2xx` only; a `4xx` releases the key, so a retry with the same key gets a new answer. A Test Campaign request that follows an earlier request with the same key that did not finish sends nothing and answers `200` with `result_unknown: true`, because the earlier request may have sent the test.
+    **Replayed**: on ordinary idempotent operations, deterministic `2xx` and `4xx` outcomes produced after the idempotency middleware are stored and replayed. Authentication failures, IP allow list failures and the rate-limit `429` happen before that middleware and are not stored. API key creation stores a successful `201` only; a controller-produced `4xx` leaves the key in progress until its lease expires. [Test Campaign](/api-reference/campaigns/test-campaign), [Create Segment](/api-reference/segments/create-segment) and Create Contact Field store a `2xx` only; a `4xx` releases the key, so a retry with the same key gets a new answer. A Test Campaign request that follows an earlier request with the same key that did not finish sends nothing and answers `200` with `result_unknown: true`, because the earlier request may have sent the test.
 
     **Campaign status conflicts**: Update Campaign, Send Campaign, Unschedule Campaign and Test Campaign answer `409` when the status of the campaign does not allow the request. That `409` has no `Retry-After` header. Except for Test Campaign, it is stored like other `4xx` answers, so a retry with the same key replays it with `Idempotent-Replayed: true`. After the status changes, retry with a new key. See the [forms of a campaign 409](/api-reference/campaigns/overview#idempotency).
 

@@ -11,7 +11,7 @@ The AhaSend Segments API manages segments: saved rules over your contacts whose 
 ## Segments
 
 A segment is a saved set of rules over the [contacts](/api-reference/contacts/overview) of your account. Its members are the contacts that match the rules. A rule can read:
-- A field of the contact: `email`, `first_name`, `last_name`, one of your own fields, or `created_at`, the time the contact was created.
+- A field of the contact: `email`, `first_name`, `last_name`, `language`, one of your contact fields (`attributes.<key>`), or `created_at`, the time the contact was created.
 - A list membership.
 - The campaigns that the contact received, opened or clicked: one campaign, or any campaign since a time.
 - The number of campaigns that the contact received, opened or clicked since a time.
@@ -59,6 +59,7 @@ A list, a campaign or a contact field that a segment uses in a rule cannot be de
 | `field` | Operators | `value` |
 |---------|-----------|---------|
 | `email`, `first_name`, `last_name`, a text field | `equal`, `not_equal`, `contains`, `not_contains`, `begins_with`, `not_begins_with`, `ends_with`, `not_ends_with`, `is_empty`, `is_not_empty` | A string |
+| `language` | `equal`, `not_equal`, `is_empty`, `is_not_empty` | A language code such as `de`, or a language name such as `German` |
 | A number field | `equal`, `not_equal`, `less`, `less_or_equal`, `greater`, `greater_or_equal` | A number |
 | `created_at`, a date field, a timestamp field | `equal`, `not_equal`, `before`, `before_or_on`, `after`, `after_or_on` | A date such as `2024-06-15`, or a relative time such as `today` or `30 days ago`. `created_at` and timestamp fields also take a time such as `2 hours from now`. |
 | A boolean field | `is_true`, `is_false` | None |
@@ -68,10 +69,11 @@ A list, a campaign or a contact field that a segment uses in a rule cannot be de
 | `any_campaign` | `received`, `opened`, `clicked`, `not_opened`, `not_clicked` | A relative time such as `14 days ago` |
 | `campaign_count` | `received_at_least`, `received_fewer_than`, `opened_at_least`, `opened_fewer_than`, `clicked_at_least`, `clicked_fewer_than` | A count object. See [Campaign counts](#campaign-counts). |
 
-Your own fields are `attributes.<key>`, with the key of a contact field that you defined in the dashboard. A condition on a key that the account does not have is refused.
+A contact field is `attributes.<key>`, with the key of a contact field defined in the dashboard or with the [Contact Fields API](/api-reference/contact-fields/overview). A condition on a key that the account does not have is refused.
 
 **Rules of the conditions:**
-- Your date, number, timestamp and boolean fields also take `is_null` and `is_not_null`. `email`, `first_name`, `last_name`, `created_at` and your text fields do not.
+- Your date, number, timestamp and boolean fields also take `is_null` and `is_not_null`. `email`, `first_name`, `last_name`, `language`, `created_at` and your text fields do not.
+- `language` with `equal` or `not_equal` compares the base language code that the contact stores. `is_empty` and `is_not_empty` match a contact without and with a language.
 - A negated operator, such as `not_equal` or `not_contains`, also matches a contact that has no value for the field.
 - `list` with `in` means a `confirmed` membership of the list.
 - `campaign` with `received` means that the campaign was delivered to the contact. `not_opened` and `not_clicked` match only contacts who received the campaign.
