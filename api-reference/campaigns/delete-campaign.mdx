@@ -8,7 +8,7 @@ description: "Delete a draft AhaSend marketing campaign with its design and audi
 
 The AhaSend API deletes a draft campaign with its design and its audience choices. Access requires `campaigns:delete`.
 
-A campaign that is not a draft answers `409`. A campaign that a segment names in a `campaign` condition also answers `409`, with a message that names the segments: `Used by segments: A, B. Change those segments first.` See [Conditions](/api-reference/segments/overview#conditions).
+A campaign that is not a draft answers `409`. A campaign that a segment names in a `campaign` condition also answers `409`, with a message that names the segments: `Used by segments: A, B. Change those segments first.` See [Conditions](/api-reference/segments/overview#conditions). A campaign that an [automation](/automations#what-automations-protect) uses answers `409` too: `Used by automations: A, B. Change those automations first.`
 
 A second delete of the same campaign answers `404`. Deleting a campaign does not delete its lists, its segments or its contacts.
 

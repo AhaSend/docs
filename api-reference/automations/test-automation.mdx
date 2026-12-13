@@ -1,0 +1,46 @@
+---
+title: "Start a Test Run of an Automation via the API"
+sidebarTitle: "Test Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/test"
+description: "Start a test run of the draft or the published version of an AhaSend automation for one contact, with a clock of its own that moves only when you skip a wait."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API starts a test run of the draft or the published version for one contact of the account, as the version's trigger at `trigger_position` would start it. Access requires `automations:write` and `contacts:read`, because the run holds the data of its trigger.
+
+**Request:**
+- `version` is required. It is `draft` or `published`. A test of the draft runs on a copy of it, so a later [Update Automation](/api-reference/automations/update-automation) does not change the run. A draft with any of the `problems` that [Get Automation](/api-reference/automations/get-automation) names is refused.
+- Name the contact with exactly one of `contact_id`, `email` and `external_id`.
+- `trigger_position` is the position of the trigger in the version's `triggers`, from 0. Without it, the first trigger starts the run.
+- `data` is the event's data for an event trigger, with the limits of the `data` of [Send Event](/api-reference/events/send-event). Only an event trigger takes data, and the trigger's filter does not apply to a test run.
+- `sandbox: true` makes each email of the run a [sandbox](/send-api/sandbox) message, which is not delivered.
+
+**What a test run does:**
+- A test run acts for real on its contact, also when the automation is not `active`, and the entry rule does not hold it back. In a `paused` automation, it holds in its step, as every run does, until [Resume Automation](/api-reference/automations/resume-automation). It counts in no entry rule.
+- An email of a marketing automation goes only to a contact who may get marketing email, in a test run too. In a run that a list trigger on `subscribed` starts, the contact must be a confirmed member of that list. The step visit gives the reason when the email is not sent.
+
+**The test clock:**
+- A test run has a clock of its own, which starts at the time of the start and moves only with [Skip Automation Run Wait](/api-reference/automations/skip-automation-run-wait), so no delay and no time-out of a test run ends by itself. An email step reads the real time, so its email goes out at once.
+- [Send Automation Run Event](/api-reference/automations/send-automation-run-event) gives a run that waits for an event that event.
+- A test run that stays in one step for 7 days ends as `cancelled`.
+
+**Checks and test emails:**
+- A test of a marketing draft is held to what a campaign's test email is held to. Each email step passes the content checks of [Publish Automation](/api-reference/automations/publish-automation) but the unsubscribe link, and counts as one of the account's test emails of the day, which campaign test emails count too. A test that would take the account over them answers `429`. See [Test sends](/campaigns/test-and-send#test-sends).
+- In a test of a transactional draft, each email that was made in the dashboard passes the content checks of [Publish Automation](/api-reference/automations/publish-automation), and no email counts as a test email.
+- In a sandbox test, each email step makes the checks of a real send, so the run takes the path that a real one takes. It can send from a paused domain, and it takes no part of the [daily marketing limit](/campaigns/marketing-limit).
+- A sandbox test of a marketing draft checks only the template of each email step, which needs a design, and its domain, but not whether the domain is paused. It counts no test email. A sandbox test of a transactional draft checks only that each email that was made in the dashboard has a design and a subject.
+
+**Refusals:**
+- The API answers `400` for a contact named more than once or not at all, a draft with a problem, a `trigger_position` that the version does not have, `data` that is refused or that the trigger does not take, a draft whose emails do not pass their checks, or a marketing draft with more email steps than the account's test emails of a whole day. The message names each problem by its path; see [Faults and problems](/api-reference/automations/overview#faults-and-problems).
+- The API answers `409` when the version is missing (`The automation has no published version. Publish it, or test its draft.` or `The automation has no draft. Save a draft first.`), or when the run could not start for the contact (`The test run could not start for this contact.`). See [Conflicts](/api-reference/automations/overview#conflicts).
+- An automation or a contact that does not exist answers `404`.
+
+This operation accepts an `Idempotency-Key` header. A `2xx` answer is stored, so a retry with the same key starts no second run and sends nothing again. Unlike most operations, a `4xx` answer is not stored: it releases the key, so a retry with the same key runs again. See [Idempotency](/api-reference/automations/overview#idempotency).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
+- [Automations API overview](/api-reference/automations/overview), [Testing](/automations/testing), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

@@ -190,6 +190,16 @@ Sending, unscheduling and testing a campaign need only `campaigns:send`. They ne
 
 Reading the lists of a contact needs `lists:read`, not a `contacts` scope. Reading the segments of a contact needs `segments:read` and `contacts:read`. See the [Contacts API](/api-reference/contacts/overview).
 
+### Contact fields
+
+| Scope | Description |
+|-------|-------------|
+| `contact-fields:read` | List and view contact fields |
+| `contact-fields:write` | Create contact fields and change their labels |
+| `contact-fields:delete` | Delete contact fields, which removes their values from every contact |
+
+The [Contact Fields API](/api-reference/contact-fields/overview#scopes) says which scope each operation needs.
+
 ### Lists
 
 | Scope | Description |
@@ -209,6 +219,27 @@ Removing a contact from a list needs `lists:write`, not `lists:delete`. Listing 
 | `segments:delete` | Delete segments |
 
 Previewing a definition, listing the members of a segment and listing the segments of a contact read contacts, so they need `contacts:read` as well as `segments:read`. See the [Segments API](/api-reference/segments/overview).
+
+### Events
+
+| Scope | Description |
+|-------|-------------|
+| `events:send` | Send custom events of contacts |
+| `events:read` | Read stored events and the account's event names |
+| `events:write` | Save event names with the types of their fields |
+| `events:delete` | Delete event names |
+
+The [Events API](/api-reference/events/overview#scopes) says which scopes each operation needs.
+
+### Automations
+
+| Scope | Description |
+|-------|-------------|
+| `automations:read` | Read automations, their versions and their runs |
+| `automations:write` | Create, change, publish and control automations |
+| `automations:delete` | Delete automations |
+
+The [Automations API](/api-reference/automations/overview#scopes) says which scopes each operation needs.
 
 ### API key management
 

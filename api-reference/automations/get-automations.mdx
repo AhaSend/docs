@@ -1,0 +1,21 @@
+---
+title: "List Automations via the API"
+sidebarTitle: "List Automations"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/automations"
+description: "List the automations of your AhaSend account, newest first, each with its published version and its draft, without the definitions of those versions."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the account's automations, newest first. Access requires `automations:read`.
+
+Each automation gives its published version and its draft, both without their `definition`. To read the definitions, use [Get Automation](/api-reference/automations/get-automation).
+
+Pages use cursors: send `after` or `before`, not both. See [Versions and deletes](/api-reference/automations/overview#versions-and-deletes).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Create Automation](/api-reference/automations/create-automation).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

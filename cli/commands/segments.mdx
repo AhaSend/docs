@@ -137,7 +137,7 @@ ahasend segments delete "$SEGMENT_ID" --force
 
 The script stops at the first command that fails, and then deletes nothing. If it stops early, find the test segment with `ahasend segments list` and delete it with `segments delete`.
 
-Deleting a segment does not delete its contacts; its members are removed shortly after. The API refuses to delete a segment while a campaign that still needs it, to send to its members or to leave them out, refers to it. A segment in turn keeps the lists, campaigns and contact fields that its rules name from being deleted until you change or delete the segment; see [delete a segment](/campaigns/segments#delete-a-segment).
+Deleting a segment does not delete its contacts; its members are removed shortly after. The API refuses to delete a segment while a campaign that still needs it, to send to its members or to leave them out, refers to it, or while an [automation](/automations#what-automations-protect) uses it. A segment in turn keeps the lists, campaigns and contact fields that its rules name from being deleted until you change or delete the segment; see [delete a segment](/campaigns/segments#delete-a-segment).
 
 `segments delete` asks for confirmation first; see [prompts](/cli/configuration#prompts).
 

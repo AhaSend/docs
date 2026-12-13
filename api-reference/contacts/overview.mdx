@@ -12,7 +12,7 @@ The AhaSend Contacts API manages the contacts of your account. This page explain
 
 A contact is one person in your account, found by email address. Contacts are account-global: one contact has one email address, and one email address belongs to at most one contact in the account. The API trims the email address and changes it to lowercase before it stores it.
 
-A new contact is on no list. Campaigns send to lists and segments. A campaign to lists reaches a contact after you add it to a list with the [Lists API](/api-reference/lists/overview), and each list membership has its own `subscription_status`. See [Memberships](/api-reference/lists/overview#memberships). A [segment](/api-reference/segments/overview) finds its members by rules over the contact fields, so a campaign to a segment can also reach a contact on no list.
+A new contact is on no list. Campaigns send to lists and segments. A campaign to lists reaches a contact after you add it to a list with the [Lists API](/api-reference/lists/overview), and each list membership has its own `subscription_status`. See [Memberships](/api-reference/lists/overview#memberships). A [segment](/api-reference/segments/overview) finds its members by rules over a contact's email, names, language, creation time and contact fields, so a campaign to a segment can also reach a contact on no list.
 
 A contact has two kinds of consent:
 - `unsubscribed` on the contact is account-wide. When it is `true`, campaigns do not send to the contact, from any list or segment. It does not change the contact's memberships. A contact who unsubscribes from a campaign sent through a segment, or reports it as spam, gets `unsubscribed: true`.
@@ -20,17 +20,28 @@ A contact has two kinds of consent:
 
 Contacts and [suppressions](/api-reference/suppressions/get-suppressions) are separate. Create Contact does not read or change suppressions, and a change to `unsubscribed` does not add or remove a suppression.
 
-## Contact fields
+## Contact properties
 
-| Field | Meaning |
+| Property | Meaning |
 |-------|---------|
 | `email` | The email address, trimmed and in lowercase |
+| `external_id` | Your own ID for the contact, or `null`. See [External ID](#external-id). |
 | `first_name`, `last_name` | The name of the contact |
+| `language` | The language of the contact as a base language code, such as `de`, or `null` |
 | `status` | `enabled`, `disabled` or `blocked`. A new contact is `enabled` unless you set another status. |
 | `status_reason` | Free text that explains the status |
 | `unsubscribed`, `unsubscribed_at` | The account-wide unsubscribe and its time |
-| `attributes` | Your own fields. See [Attributes](#attributes). |
-| `validation_status`, `last_validated_at` | The result of the last email validation. You cannot write these fields. |
+| `attributes` | The values of your contact fields. See [Attributes](#attributes). |
+| `validation_status`, `last_validated_at` | The result of the last email validation. You cannot write these properties. |
+
+## External ID
+
+`external_id` is your own ID for a contact, unique in the account. For its length limit, see [External ID](/campaigns/contacts-and-lists#external-id).
+
+- When a write creates a contact, an empty string or `null` gives it no external ID.
+- When a write updates a contact, `null` leaves the external ID as it is, and an empty string removes it.
+- On [Create Contact](/api-reference/contacts/create-contact) and [Update Contact](/api-reference/contacts/update-contact), an ID that another contact has answers `409` with `external_id is already used by another contact`.
+- To find a contact by its external ID, use the `external_id` filter of [List Contacts](/api-reference/contacts/get-contacts). The path of an operation on one contact takes a contact ID or an email address only.
 
 ## Name a contact in the path
 
@@ -42,7 +53,7 @@ Percent-encode an email address exactly once as a path segment. For example, `us
 
 ## Attributes
 
-You define the attribute keys and their types in the dashboard. A write must use a defined key, and its value must match the type:
+The keys of `attributes` are the keys of your contact fields, which you define in the dashboard or with the [Contact Fields API](/api-reference/contact-fields/overview). A write must use the key of a contact field, and its value must match the type of the field:
 
 | Type | Value |
 |------|-------|
@@ -51,6 +62,8 @@ You define the attribute keys and their types in the dashboard. A write must use
 | `boolean` | A JSON boolean |
 | `date` | A string in the form `YYYY-MM-DD` |
 | `timestamp` | An RFC 3339 string |
+
+A write also accepts `attributes.language` as another name for `language`: it sets the contact's language and is not stored as an attribute.
 
 On create, an attribute value cannot be `null`. On update, the API merges the `attributes` object into the stored attributes, and a `null` value removes that key.
 
@@ -68,7 +81,7 @@ List Contacts returns contacts newest first. Each page gives `pagination.has_mor
 | `contacts:write` | Create and update contacts, one at a time or in a batch |
 | `contacts:delete` | Delete contacts |
 
-To read the lists of a contact, you need `lists:read`. To read the segments of a contact, you need `segments:read` and `contacts:read`. See [Permission scopes](/api-reference/scopes#lists).
+To read the lists of a contact, you need `lists:read`. To read the segments of a contact, you need `segments:read` and `contacts:read`. See [Permission scopes](/api-reference/scopes#lists). To manage the contact fields themselves, you need the `contact-fields` scopes of the [Contact Fields API](/api-reference/contact-fields/overview#scopes). To read the automation runs of a contact, you need `automations:read` and `contacts:read`. See the [Automations API overview](/api-reference/automations/overview#scopes).
 
 ## Idempotency
 
@@ -86,8 +99,9 @@ Create Contact and Batch Upsert Contacts accept an `Idempotency-Key` header. See
 | Create or update up to 1,000 contacts | [Batch Upsert Contacts](/api-reference/contacts/batch-upsert-contacts) |
 | Read the lists of a contact | [List Contact's Lists](/api-reference/lists/get-contact-lists) |
 | Read the segments of a contact | [List Contact's Segments](/api-reference/segments/get-contact-segments) |
+| Read the automation runs of a contact | [List a Contact's Automation Runs](/api-reference/automations/get-contact-automation-runs) |
 
 ## Related guides
 
 - [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
-- [Lists API overview](/api-reference/lists/overview), [Segments API overview](/api-reference/segments/overview), [Campaigns API overview](/api-reference/campaigns/overview), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [Lists API overview](/api-reference/lists/overview), [Segments API overview](/api-reference/segments/overview), [Campaigns API overview](/api-reference/campaigns/overview), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

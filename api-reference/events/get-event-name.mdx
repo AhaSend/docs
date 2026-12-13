@@ -1,0 +1,21 @@
+---
+title: "Get an Event Name via the API"
+sidebarTitle: "Get Event Name"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/events/names/{name}"
+description: "Retrieve one custom event name of your AhaSend account, with the types of the fields of its data and the day, in UTC, of the last event of that name."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns one custom event name of the account. Access requires `events:read`.
+
+The name gives the types of its fields in `fields`, and `last_event_on`, the day in UTC of its last event. `last_event_on` is `null` for a saved name that has had no event, or whose last event was removed after the time that events are kept ([Limits](/automations#limits)). The day stays when the delete of a contact removes the event.
+
+A name that the account does not have answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Save Event Name](/api-reference/events/save-event-name).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

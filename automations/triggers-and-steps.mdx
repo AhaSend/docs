@@ -1,0 +1,111 @@
+---
+title: "Automation Triggers, Steps and Conditions"
+sidebarTitle: "Triggers and Steps"
+description: "What starts an AhaSend automation run, the entry and exit rules, each step type with its exits, the conditions of steps and filters, and the data of a run."
+icon: "code-branch"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+An AhaSend automation runs for one contact at a time. This page explains what starts a run, which contacts enter, what ends a run early, what each step type does, how conditions work and the data that a run keeps. The JSON form of these parts is on the [Automations API overview](/api-reference/automations/overview).
+
+## Triggers
+
+A trigger starts a run for a contact. An automation has one or more triggers ([Limits](/automations#limits)). When an event matches several triggers, the first trigger in the list starts the run.
+
+| Trigger | API `type` | Starts a run when |
+|---|---|---|
+| Event | `event` | Your app sends an [event](/automations/events) of the contact with the trigger's name. An optional filter on the event's data lets only some events start a run, such as orders over 100. |
+| List | `list` | The contact's membership of a list changes: `subscribed` when the contact gets a confirmed membership, as a new membership or by a confirmation; `unsubscribed` when the membership becomes unsubscribed; `removed` when the contact is removed from the list. |
+| Segment | `segment` | The contact enters the segment (`entered`) or leaves it (`exited`). |
+| Contact | `contact` | A new contact is created. |
+
+Only changes after the publish start runs. Contacts who matched a trigger before the publish do not enter.
+
+List and contact triggers follow the changes made through the API, in the dashboard, by a recipient and by AhaSend. A CSV import and **Save as new list** start no runs.
+
+A segment trigger starts runs as the members of the segment change. A segment that is building starts none.
+
+## Entry rule
+
+The entry rule decides whether a trigger starts a run. A run belongs to its contact and its run key, and a contact has at most one live run of an automation per run key. In the builder, the entry rule is under **Settings**: **A contact can enter** and **Run key** (`key`).
+
+| A contact can enter | API `mode` | A trigger starts a run |
+|---|---|---|
+| **Once** | `once` | Once ever for each contact and run key |
+| **Every time** | `every_time` | Whenever the contact has no live run with the run key |
+| **Again after a while** | `after` | When the contact's last run with the run key ended at least the given time ago, such as `30d` |
+
+The run key comes from `trigger.event_id`, for one run per event, or from a path under `trigger.data`, such as `trigger.data.order_id` for one run per order. Without a run key, the key of every run is empty, so the mode counts all the runs of the contact together. With a run key, the mode counts the runs of each key value apart, and a trigger without a text or a number at the path gets an empty key, which is counted on its own. A contact also enters an automation a limited number of times a day ([Limits](/automations#limits)).
+
+## Exit rules
+
+An exit rule ends the contact's live runs of the automation as `exited`. It is an event, such as `order.cancelled`, or the contact entering or leaving a segment. A marketing automation also ends a run when the contact's consent changes, as [Who gets a marketing email](/automations/emails#who-gets-a-marketing-email) explains.
+
+## Step types
+
+Each step leaves by one of its exits, and each exit leads to the next step. An exit with no next step ends the run as `completed`.
+
+| Step | API `type` | Exits | What it does |
+|---|---|---|---|
+| **Send email** | `send_email` | `default`, `not_sent` | Sends one email to the contact. A contact who cannot get the email takes `not_sent`. See [Emails in automations](/automations/emails). |
+| **Delay** | `delay` | `default` | Waits a fixed time from when the run reached the step. |
+| **Wait for event** | `wait_for_event` | `received`, `timeout` | Waits for an event of the contact, up to a time-out. |
+| **Condition** | `condition` | `true`, `false` | Checks its conditions and splits the path by **Yes** or **No**. |
+| **Update contact** | `update_contact` | `default` | Writes fields of the contact. |
+| **Add to list** | `add_to_list` | `default` | Adds the contact to a list. |
+| **Remove from list** | `remove_from_list` | `default` | Removes the contact from a list. |
+| **Exit** | `exit` | None | Ends the run as `exited`, with a reason that you write. |
+
+The [limits](/automations#limits) give the number of steps, the times of delays and time-outs, and the length of a reason.
+
+### Condition
+
+A condition step checks its conditions once, when the run reaches it. A later change of the contact does not change the path that the run took.
+
+### Wait for event
+
+A wait for an event takes only an event that comes after the run reached the step and that passes the step's filter. The filter can compare the event's data with the run data: for example, it can take only the `order.paid` event whose `order_id` is the `order_id` of the event that started the run. The event that the step received goes into the run data.
+
+### Update contact
+
+An update contact step writes the first name, the last name or a contact field of the contact. Each field gets a value that you write, a value from the run data or no value. The change sends [contact webhook events](/api-reference/webhooks#contact-events) with the origin `system`, and segments follow it.
+
+### Add to list and remove from list
+
+Add to list puts a contact who is not on the list on it as confirmed. A membership that exists stays as it is, so the step does not subscribe a contact who unsubscribed from the list again. Remove from list keeps an unsubscribed membership, so the list keeps the contact's choice. Both steps skip a contact who complained about the list.
+
+## Conditions
+
+A condition step reads the contact with the rules of [segments](/campaigns/segments#rules): the same fields and operators, which the [Segments API](/api-reference/segments/overview#conditions) lists. It can also read:
+
+- Whether the contact is a member of a segment.
+- A path in the run data, such as `trigger.data.total` or `events.wait_2.data.order_id`.
+
+A trigger filter and a wait filter test only fields of the incoming event's data.
+
+A condition on a run data path or an event data path compares the value at the path. When the value is missing or null, "is empty" (`is_null`) is true and "is set" (`is_not_null`) is false. Under the other operators, a path that is missing, or that holds a value of another JSON type than the operator compares, makes the negative operators, such as `not_equal` and `not_contains`, true, and every other operator false. Conditions on built-in fields and contact fields follow the segment rules.
+
+Relative dates, such as "30 days ago", are read in the time zone of the automation.
+
+## Run data
+
+Each run keeps data that conditions and emails can read:
+
+| Path | What it holds |
+|---|---|
+| `trigger.type` | The type of the trigger that started the run: `event`, `list`, `segment` or `contact` |
+| `trigger.event` | The name of the event, such as `order.created`. For a list or contact trigger, it is the contact event, such as `contact.subscribed`, and for a segment trigger `segment.entered` or `segment.exited`. |
+| `trigger.event_id` | The ID of the stored event. A segment trigger has none. |
+| `trigger.occurred_at` | When the event happened |
+| `trigger.data` | The data of the event. For a list or contact trigger, it is the data of the contact's [webhook event](/api-reference/webhooks#contact-events), and for a segment trigger, it holds the ID of the segment. |
+| `events.<step_id>` | The event that a wait for an event received, with `event`, `event_id`, `occurred_at` and `data` |
+
+`events.wait_2.data.total` is the `total` of the event that the step `wait_2` received. A wait that timed out has no event in the run data. The run data has a size limit ([Limits](/automations#limits)).
+
+## Related guides
+
+- [Automations overview](/automations), [Building an automation](/automations/builder), [Emails](/automations/emails), [Events](/automations/events).
+- [Segments](/campaigns/segments), [Automations API overview](/api-reference/automations/overview).

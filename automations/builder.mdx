@@ -1,0 +1,72 @@
+---
+title: "Build an Automation in the Dashboard"
+sidebarTitle: "Building an Automation"
+description: "Create an AhaSend automation in the dashboard builder: add, move, join and delete steps, fix the problems the builder lists, save the draft and publish it."
+icon: "pen-ruler"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The automation builder in the AhaSend dashboard draws an automation as a flow of steps. This page explains the list of automations, the canvas, how to add, move, join and delete steps, the panels, the problems list, saving, publishing and the email editor. What an email step sends is on [Emails in automations](/automations/emails).
+
+## The list of automations
+
+**Marketing → Automations** lists your automations with their **Type**, **State** and **Live runs**: the runs that are active or paused now, without test runs. Click the name of an automation to open its [report page](/automations/reports), or **Edit** to open its builder. The menu of each row has **Duplicate** and **Delete**.
+
+- **New automation** asks for a name and a type. Click **Create and open the builder**, and the builder opens on an empty flow. The automation uses your time zone, and your first change makes its draft.
+- **Duplicate** makes a new automation, named with " (copy)" after the name, and opens its builder. It copies the draft, or the live version when there is no draft, with a copy of each own email of the steps. The copy is not published and has no runs and no numbers.
+- **Delete** asks before it deletes. [What automations protect](/automations#what-automations-protect) says when an automation cannot be deleted.
+
+## The canvas
+
+The builder shows the draft or the live version. The switch at the top, **Draft** and the live version with its number, such as **Live · v1**, changes between them. You can change only the draft.
+
+- **Steps**, on the left, lists the step types in the groups **Email**, **Wait**, **Logic**, **Contact** and **Exit**. [Triggers and steps](/automations/triggers-and-steps#step-types) explains each type.
+- The trigger cards are at the top. **Add trigger** adds another one.
+- Each step has a card with its name, a summary of its settings and its ID. A note icon shows that the step has a description, and the **Descriptions** switch shows the descriptions on the cards. An email step also shows when it sends, counted from the start of the run, such as **At once** or **Day 3**.
+- A step with more than one exit labels each path, such as **Yes** and **No**, or **Received** and **Timed out**. Each line has a "+" where a step can go.
+- **End** marks the end of a path. A path that joins another step ends in a **Goes to** mark with the name of that step.
+- A step that no path reaches shows under **Not connected**.
+- The buttons at the bottom zoom in, zoom out and fit the flow to the window. The map in the corner shows the whole flow.
+
+In a window narrower than 1,024 px, the list of step types is hidden, and a panel covers the flow when it opens. Every card, mark and menu of the canvas works with the keyboard.
+
+## Add, move and delete steps
+
+- **Add**: drag a step type onto a "+", click a step type and then a "+", or click a "+" and choose the type from its menu. An exit step can go only on a line that ends.
+- **Move**: drag a step onto a "+", or pick its new place in **Move to** in its panel. A step with several exits moves with the steps that only it reaches. A moved step keeps its ID and its numbers.
+- **Delete**: click **Delete step** in the panel of the step. When the step has one exit, the line closes where the step was. When its exits lead to different steps, the builder asks which path to keep, and also offers **Delete every path**.
+- **Join**: click an **End** mark and choose **Connect to a step** to continue the path at another step. **Disconnect**, in the menu of a path that joins another step, ends the path again.
+
+The builder gives each step an ID, such as `email_1` or `wait_2`, and never changes it. The panel of the step shows its ID. Undo and redo cover all changes to the flow while the page is open.
+
+## The panels
+
+Click a card to open its panel on the right:
+
+- A step opens the form of its type, with its name, its description and its settings.
+- A trigger opens the trigger panel, with what starts a run and, for an event, an optional filter on the event's data. It also previews how many events matched the trigger lately; see [Testing](/automations/testing#entry-preview).
+- **Settings** opens the name, the type until the first publish, the time zone, the entry rule and the exit rules. [Draft and live versions](/automations#draft-and-live-versions) says which of them apply at once.
+
+## Problems
+
+The top bar shows how many problems the draft has, how many warnings when it has no problems, or **No problems**. Click it to open the list: each problem names its step and what to fix, and a card with a problem has a mark. You can publish, start a test run or simulate a run only when the list has no problem. A step that no path reaches is a warning: it does not stop a publish.
+
+## Save the draft
+
+The builder saves the draft a moment after each change, and the top bar shows the time of the last save. When the draft changes in another tab, by a teammate or through the API, the builder loads the newer draft or shows a banner that lets you choose which changes to keep.
+
+## Publish
+
+**Publish** opens a review of the changes since the live version. Click **Publish** in the review to make the draft the live version. In a marketing automation with email steps, the review then shows the content check of each email. The draft cannot change while the checks run; **Cancel and edit** ends the publish so that you can change the draft again. [Draft and live versions](/automations#draft-and-live-versions) explains the content check.
+
+## Edit an email
+
+In the panel of a step with an own email, **Edit content** opens the email editor over the flow, with **Send test** and **Save and close**, and **Styles** in the Simple Editor. A step with a saved template has **Open the template** instead, because you edit the template on its own page. The panel shows a preview of the email; pick a contact in **Preview for** to see the email with that contact's values. [Emails in automations](/automations/emails) explains what a step sends, and [Testing](/automations/testing#send-a-test-email) explains **Send test**.
+
+## Related guides
+
+- [Automations overview](/automations), [Triggers and steps](/automations/triggers-and-steps), [Emails](/automations/emails), [Testing](/automations/testing).
+- [Reports and runs](/automations/reports), [Automations API overview](/api-reference/automations/overview).

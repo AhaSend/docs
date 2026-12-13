@@ -1,0 +1,94 @@
+---
+title: "Events That Start and Steer Automations"
+sidebarTitle: "Events"
+description: "Send events of your contacts to AhaSend from your app, give their fields types, and use them to start, steer and end automation runs. Learn the rules of names."
+icon: "wave-square"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+An event is something that a contact did, such as `order.created`, with an optional `data` object. Your app sends events to AhaSend, and an event can start a run of an automation, wake a run that waits for it, or end a run. This page explains how to send an event, how an event names its contact, event names and field types, the **Events** pages, event times, batches and how long events are kept. The status codes and request details are on the [Events API overview](/api-reference/events/overview).
+
+## Send an event
+
+Send each event with [Send Event](/api-reference/events/send-event). The API key needs the `events:send` scope; the [Events API overview](/api-reference/events/overview#scopes) says which scopes each operation needs, and [Permission scopes](/api-reference/scopes#events) what each scope grants.
+
+```bash
+curl -X POST "https://api.ahasend.com/v2/accounts/{account_id}/events" \
+  -H "Authorization: Bearer $AHASEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "event": "order.created",
+    "email": "ada@example.com",
+    "external_id": "crm-1042",
+    "data": { "order_id": "A-1042", "total": 129.5 }
+  }'
+```
+
+AhaSend stores the event and answers `202`:
+
+```json
+{
+  "object": "event_receipt",
+  "id": "0192b8a4-5e6f-7a3b-9c1d-2e4f6a8b0c1d",
+  "contact_id": "3d7e9b10-4c2a-4f6e-8b1d-5a9c0e2f7b34",
+  "dispatched": true
+}
+```
+
+`dispatched` is `true` when the event went to the automations that listen for it, and `false` for an event that is only stored, as [Event times](#event-times) explains. An event that AhaSend refuses is not stored, and the answer gives the reason. An event over a limit is refused as a whole: no event is stored in part.
+
+## Name the contact
+
+An event names its contact with `contact_id` alone, or with `email`, `external_id` or both. The [external ID](/campaigns/contacts-and-lists#external-id) is your own ID for the contact.
+
+- An `external_id` that your account has names its contact, also when the `email` is new. An `email` that your account has names its contact, also when the `external_id` is new.
+- When neither the `email` nor the `external_id` names a contact, the `email` makes the contact: enabled, on no list and with the `external_id` of the event. AhaSend then sends the [`contact.created`](/api-reference/webhooks#contact-events) webhook event with the origin `api`.
+- An event never changes a contact that exists.
+- An event that names no contact, or names two different contacts, is refused. The [Events API overview](/api-reference/events/overview#contact-refusals) lists the messages.
+
+## Event names
+
+An event name has 1 to 100 letters, digits, `.`, `_`, `:` and `-`, starts with a letter or a digit, and does not start with `contact.`, `segment.`, `message.`, `domain.` or `suppression.`. An account has a limited number of event names ([Limits](/automations#limits)), so put a value that changes from event to event, such as an order ID, in `data`, not in the name.
+
+The names of AhaSend's own events, such as `contact.subscribed`, start no run by their name. List triggers and contact triggers cover those changes; see [Triggers](/automations/triggers-and-steps#triggers).
+
+## Field types
+
+You can give the fields of an event's `data` a type. Each event of that name then stores the value of each typed field as its type:
+
+| Type | In the dashboard | Takes | Stores |
+|---|---|---|---|
+| `string` | **Text** | Text, a number, `true` or `false` | Text |
+| `number` | **Number** | A number, or text that is a JSON number, such as `"12.50"` | A number |
+| `boolean` | **Yes/No** | `true`, `false`, `1` or `0`, or one of them as text in any letter case, such as `"True"` | `true` or `false` |
+| `date` | **Date or time** | A day, such as `2026-12-08`, or an RFC 3339 time with its offset, such as `2026-12-08T09:30:00+01:00` | The day as it is, or the time in UTC: `2026-12-08T08:30:00Z` |
+
+An event with a value that does not fit its type is refused, and the reason names each such field. A field that is missing or null, and a field without a type (**As sent** in the dashboard), is stored as it is. A field is a key of `data` itself, not of an object in it. The types apply to the events that come after you save them: stored events stay as they are. The number of typed fields is limited ([Limits](/automations#limits)).
+
+## The Events pages
+
+**Marketing → Events** lists the event names of your account, with the **Last event (UTC)**, the **Field types** and the published **Automations** that use each name. A name shows up with its first event.
+
+- **Add event** saves a name before its first event, with the types of its fields.
+- The page of a name shows its **Fields** form, its **Newest events** and the published automations that use it. When the newest events cannot be read in time, the page shows **Events not available**.
+- **Delete event** deletes a name whose **Last event (UTC)** shows "No events": a saved name that has had no event, or a saved name whose last event has been removed. A name that was not saved leaves the list by itself when its last event is removed. The day of the last event can stay for some days after its event is removed, and it also stays when the delete of a contact removes the events. A delete does not change the automations that name the event.
+
+## Event times
+
+`occurred_at` says when the event happened; without it, AhaSend uses the time it received the event. It cannot be far ahead of AhaSend's time, and an event that happened long before it is sent is stored but does not start, wake or end a run ([Limits](/automations#limits)). So you can load past events with their own `occurred_at`, and they start no runs.
+
+## Send events in a batch
+
+[Send Events in a Batch](/api-reference/events/send-event-batch) takes a limited number of events in one request ([Events API overview](/api-reference/events/overview#send-events-in-a-batch)). AhaSend checks each event alone, so a refused event does not stop the others, and the answer gives the result of each event. The rate of batch requests is limited too; see [API rate limits](/api-reference/rate-limits#event-batches).
+
+## How long events are kept
+
+AhaSend keeps events for a limited time ([Limits](/automations#limits)). [Reports and runs](/automations/reports#deleted-contacts) says what the delete of a contact removes.
+
+## Related guides
+
+- [Automations overview](/automations), [Triggers and steps](/automations/triggers-and-steps), [Testing](/automations/testing).
+- [Events API overview](/api-reference/events/overview), [Contacts and lists](/campaigns/contacts-and-lists), [Permission scopes](/api-reference/scopes).

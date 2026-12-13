@@ -1,0 +1,21 @@
+---
+title: "Delete an Automation via the API"
+sidebarTitle: "Delete Automation"
+openapi: "/openapi.yaml DELETE /v2/accounts/{account_id}/automations/{automation_id}"
+description: "Delete an AhaSend automation that has no live runs. Cancel its runs, or wait for them to end, first; a second delete of the same automation returns 404."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API deletes an automation that has no live runs. Access requires `automations:delete`.
+
+An automation with live runs, test runs included, answers `409` with `An automation with live runs cannot be deleted. Cancel its runs, or wait for them to end, first.` Cancel its runs with [Cancel Automation Runs](/api-reference/automations/cancel-automation-runs), or wait for them to end. An automation that could not be written now also answers `409`, with `The automation is being changed. Try again in a moment.`
+
+A publish whose content checks still run ends with the delete. A second delete of the same automation answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Automations](/api-reference/automations/get-automations).
+- [Automations API overview](/api-reference/automations/overview), [What automations protect](/automations#what-automations-protect), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

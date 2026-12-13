@@ -1,0 +1,58 @@
+---
+title: "Test an Automation"
+sidebarTitle: "Testing"
+description: "Test an AhaSend automation before contacts enter it: preview its triggers, simulate a run, start a test run with its own clock and send a test of one email."
+icon: "flask"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+AhaSend has four ways to try an automation before and after you publish it. The entry preview counts the runs that the triggers would have started, a simulation shows the path that one contact would take, a test run takes one contact through the flow for real, and **Send test** sends the email of one step. This page explains each of them.
+
+## Entry preview
+
+The panel of a trigger has a **Preview** with two counts: what the trigger matches and **Runs it would start**. The label of the first count follows the type of the trigger, such as **Events that match** for an event trigger. For each trigger, AhaSend counts the stored events of a recent window that the trigger matches, and the runs that the entry rule would have started from them. An event counts for the first trigger that matches it.
+
+- The window is limited, and so is the age of the segment entries and exits that the preview can count ([Limits](/automations#limits)).
+- List triggers and contact triggers read the changes of list memberships and new contacts. AhaSend stores these changes only while your account has an automation that is not deleted, so a window with no such automation counts none of them.
+- A problem of a step does not stop the preview, because the preview reads only the triggers and the entry rule.
+
+## Simulate a run
+
+Click **Test**, then **Simulate**. Pick a contact, and start the run from a stored event of the contact or from data that you write. The simulation runs the automation for that contact, draws the path on the canvas and lists what each step would do. It sends nothing and changes nothing.
+
+## Start a test run
+
+A test run takes one contact through the flow for real. Click **Test**, then **Test run**, and choose:
+
+- The version: the draft, or the live version.
+- The contact, with **Pick a contact**.
+- For an event trigger, the **Event data**: a JSON object, as your app sends it.
+- The **Emails**: **Send for real**, the default, or **Send to the sandbox**. A [sandbox](/send-api/sandbox) email is not delivered.
+
+Click **Start the test run**. The run acts for real on the contact: it sends its emails, to the sandbox when you picked it, and changes the contact and its lists, as a live run does.
+
+### The test clock
+
+A test run has a clock of its own, which stands still while the run waits. So no delay and no time-out of a test run ends by itself:
+
+- At a delay, **Skip to the end of the wait** moves the clock to the end of the delay.
+- At a wait for an event, **Send the event** gives the run the event with the data that you write, and **Skip to the time-out** moves the clock to the end of the time-out.
+- **Cancel the test run** ends the run.
+
+A stored event of the contact, such as one that your app sends, also wakes a test run that waits for it. A test run that stays too long in one step ends ([Limits](/automations#limits)).
+
+### What a test run counts
+
+Test runs count in no number of the [report](/automations/reports). A real test of a marketing draft has the checks of a campaign test, and each of its email steps counts as one of your account's [test emails of the day](/campaigns/test-and-send#test-sends). A sandbox test, and a test of the live version, count no test emails.
+
+## Send a test email
+
+In the panel of an email step, or in the email editor, **Send test** sends the email of that step, as the draft holds it, to one address. The email uses the values of a contact, or placeholder values, and empty event data. The subject starts with `[TEST] `, and the links of a test email act on no contact. The test of a marketing step counts as one test email of the day.
+
+## Related guides
+
+- [Automations overview](/automations), [Building an automation](/automations/builder), [Emails](/automations/emails), [Reports and runs](/automations/reports).
+- [Test, review and send a campaign](/campaigns/test-and-send), [Sandbox](/send-api/sandbox), [Automations API overview](/api-reference/automations/overview).

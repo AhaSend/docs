@@ -1,0 +1,27 @@
+---
+title: "List Events via the API"
+sidebarTitle: "List Events"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/events"
+description: "List the stored custom events of one AhaSend contact, of one event name or of both, latest received first, within a window of received times."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the stored events of a contact, of an event name, or of both, latest received first. Access requires `events:read` and `contacts:read`, because the request reads the events of contacts.
+
+**Filters:**
+- Name the contact with one of `contact_id`, `email` and `external_id`. A contact that the account does not have answers `404`.
+- `event` is the event name.
+- `from_time` and `to_time` limit `received_at`, the time that AhaSend received the event. Both are RFC 3339 times, and both ends are included.
+- A query that names neither a contact nor an event, or names the contact twice, answers `400`.
+
+Events are kept 180 days. A read that takes more than 15 seconds stops with `503`: narrow the window with `from_time` and `to_time`, and try again.
+
+Pages use cursors: send `after` or `before`, not both. See [List events](/api-reference/events/overview#list-events).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Send Event](/api-reference/events/send-event).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

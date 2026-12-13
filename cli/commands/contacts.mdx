@@ -61,7 +61,7 @@ ahasend contacts batch --file contacts.json
 ```
 
 - The file is a JSON object whose only field is `data`. The 1,000 limit counts every item, duplicates included.
-- Items may hold only contact fields, and no field may be `null`; leave a field out to keep it unchanged. Inside `attributes`, `null` removes that attribute.
+- Items may hold only the properties of a contact, and no property may be `null`; leave a property out to keep it unchanged. Inside `attributes`, `null` removes that attribute.
 - The command prints the result of each item, and exits with code 1 when any item failed.
 - With `--idempotency-key`, reuse a key only to retry the same file contents.
 

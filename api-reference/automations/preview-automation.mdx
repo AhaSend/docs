@@ -1,0 +1,31 @@
+---
+title: "Preview an Automation via the API"
+sidebarTitle: "Preview Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/preview"
+description: "Count, for each trigger of an AhaSend automation definition, the stored events of a window that it matches and the runs it would have started. Nothing is saved."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API counts, per trigger of a definition, the account's stored events of a window that the trigger matches, and the runs that the entry rule would have started from them. The definition is not saved. Access requires `automations:read` and `contacts:read`, because a trigger filter counts the events by their data.
+
+**Request:**
+- `type` and `definition` are required. `timezone` is `UTC` when you leave it out or send `null`.
+- The definition is checked as [Get Automation](/api-reference/automations/get-automation) checks a draft. A fault of structure, or a problem of its type, its time zone, its triggers or its entry rule, answers `400`, and the message leaves out the problems that do not refuse it. Its steps, its `start` and its exit rules can be unfinished.
+- The window is from `from_time` to `to_time`, both included, and at most 30 days. `to_time` is now when it is left out, `null` or after now. `from_time` is 30 days before `to_time` when it is left out or `null`. A window that is empty or longer than 30 days answers `400`.
+
+**What it counts:**
+- Event triggers count the events of [Send Event](/api-reference/events/send-event), list and contact triggers the events of the contacts' list memberships and creation, and segment triggers the segment's entries and exits.
+- The events of list memberships and contact creation are stored only while the account has an automation that is not deleted, so the time before its first automation counts none. A segment's entries and exits are kept for 30 days, so a segment trigger counts none that are older.
+- An event counts for the first trigger that matches it, as it starts a run.
+- The runs count as if the contact had no run before the window, and as if each run ended when it started, so they can be more than the runs that the automation would start. The limit of 100 entries of a contact in 24 hours holds, and an event that happened more than 72 hours before it was sent starts no run.
+- The events are read for at most 15 seconds. A count that is not read in time is `null`.
+
+See [Entry preview](/automations/testing#entry-preview).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Simulate Automation](/api-reference/automations/simulate-automation).
+- [Automations API overview](/api-reference/automations/overview), [Testing](/automations/testing), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

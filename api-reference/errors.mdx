@@ -1,6 +1,6 @@
 ---
 title: "API Error Codes and Error Responses"
-description: "Reference for AhaSend API v2 HTTP status codes (400, 401, 403, 404, 409, 422, 429, 500, 502, 503), the JSON error format, example messages and fixes for each."
+description: "Reference for the HTTP status codes of the AhaSend API v2, from 400 to 503: the JSON error format, example messages and how to fix each error."
 icon: "triangle-exclamation"
 sidebarTitle: "Errors"
 ---
@@ -42,7 +42,7 @@ The AhaSend API uses standard HTTP status codes to indicate the success or failu
 
 - **200 OK** - Request succeeded
 - **201 Created** - Resource created successfully
-- **202 Accepted** - Message accepted for processing; inspect each recipient's status. Send Campaign also answers `202`, with the campaign in `validating`
+- **202 Accepted** - Message accepted for processing; inspect each recipient's status. Send Campaign also answers `202`, with the campaign in `validating`. [Send Event](/api-reference/events/send-event) answers `202` when it has stored the event, and [Send Events in a Batch](/api-reference/events/send-event-batch) when it has checked its events, with a result for each. [Publish Automation](/api-reference/automations/publish-automation) answers `202` while the content check of its emails runs, with the draft in `validating`, and [Cancel Automation Runs](/api-reference/automations/cancel-automation-runs) answers `202` while the runs end
 
 ### 4xx client errors
 
@@ -186,6 +186,26 @@ The request conflicts with the current state of the resource.
 }
 ```
 
+#### 412 Precondition Failed
+
+[Update Automation](/api-reference/automations/update-automation) and [Publish Automation](/api-reference/automations/publish-automation) answer `412` when their `If-Match` header names a revision that is not the automation's current one, because another save came after your read. Nothing is changed. Read the automation again, and make the change on its current revision. See [Revisions](/api-reference/automations/overview#revisions).
+
+```json
+{
+  "message": "This change was made from a revision that is not the automation's current one. Read the automation again, and make the change on its current revision."
+}
+```
+
+#### 413 Content Too Large
+
+[Send Event](/api-reference/events/send-event), [Send Events in a Batch](/api-reference/events/send-event-batch) and [Save Event Name](/api-reference/events/save-event-name) answer `413` when the request body is larger than they take. See [Request size](/api-reference/events/overview#request-size).
+
+```json
+{
+  "message": "Request Entity Too Large"
+}
+```
+
 #### 422 Unprocessable Entity
 
 The same idempotency key was used with a different method, resolved path, or request body. Use a new key for a new request, or retry the original request unchanged. See [idempotency](/api-reference/idempotency).
@@ -257,6 +277,8 @@ The service could not finish the request. Retry it later. When the response has 
   "message": "The result of this request is not known yet. Send it again with the same Idempotency-Key."
 }
 ```
+
+**Events not read in time:** [List Events](/api-reference/events/get-events) and [Simulate Automation](/api-reference/automations/simulate-automation) answer `503` when they cannot read the events in time. For [List Events](/api-reference/events/get-events), narrow the window with `from_time` and `to_time`, and try again. See the [Events API](/api-reference/events/overview#list-events) and [Automations API](/api-reference/automations/overview#preview-and-simulation) overviews.
 
 **Template changing:** the transactional template operations answer `503` with a `Retry-After` header when the template kept changing while the request ran, for example while it was edited in the dashboard. Retry the request after that delay.
 

@@ -1,0 +1,21 @@
+---
+title: "Resume an Automation via the API"
+sidebarTitle: "Resume Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/resume"
+description: "Make a paused or stopped AhaSend automation active from now on. The runs that a pause held go on, spread over time. Earlier events start no run."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API makes a `paused` or `stopped` automation `active` from now on. Access requires `automations:write`.
+
+The runs that the pause held go on, spread over time. An event from before the resume starts no run. See [States](/automations#states).
+
+An automation in any other state answers `409`, such as `Only a paused or stopped automation can be resumed. This automation's state is draft.` An automation that could not be written now also answers `409`, with `The automation is being changed. Try again in a moment.`
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Pause Automation](/api-reference/automations/pause-automation).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

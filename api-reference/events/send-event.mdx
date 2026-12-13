@@ -1,0 +1,31 @@
+---
+title: "Send an Event via the API"
+sidebarTitle: "Send Event"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/events"
+description: "Send a custom event of one contact to AhaSend, such as order.created. AhaSend stores it and passes it to the automations that listen for it."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API stores a custom event of one contact, and dispatches it to the automations that listen for it. Access requires `events:send`.
+
+**Contact:**
+- Name the contact with `contact_id` alone, or with `email`, `external_id` or both. See [Name the contact](/automations/events#name-the-contact).
+- An `email` that the account does not have makes the contact, enabled and on no list, with the `external_id` when the event has one. An event never changes a contact that exists.
+- Other requests are refused with `400`, such as one with `contact_id` and `email`, or one with an `external_id` that the account does not have and no `email`. [Contact refusals](/api-reference/events/overview#contact-refusals) lists them with their messages.
+
+**Fields:**
+- `event` is the name of the event. See [Event names](/automations/events#event-names) for its rules.
+- `data` is the data of the event, a JSON object. When the name is saved with types for its fields ([Save Event Name](/api-reference/events/save-event-name)), the value of each of those fields in `data` is stored as its type: with `total` as `number`, `"12.50"` is stored as `12.50`. An event with a value that does not fit is refused, and the reason names every such field and what it takes.
+- `occurred_at` is the time that the event happened. Without it, AhaSend uses the time that it received the event. An event that happened more than 72 hours ago is stored without dispatch, and the answer's `dispatched` is `false`: past events load this way.
+
+The answer is `202` with an `event_receipt`, which gives the `id` of the stored event and the `contact_id` of its contact. A refused event answers `400` with the reason in `message`, and nothing of it is stored. A request body over 64,000 bytes answers `413`.
+
+This operation accepts an `Idempotency-Key` header. A request with a key stores its event at most once, and its `202` and `400` answers are stored and replayed. See [Idempotency](/api-reference/events/overview#idempotency).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

@@ -1,0 +1,29 @@
+---
+title: "Send Events in a Batch via the API"
+sidebarTitle: "Send Events in a Batch"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/events/batch"
+description: "Send up to 100 custom events of your contacts to AhaSend in one request. Each event is checked alone and gets its own result, so a refused event stops no other."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API stores 1 to 100 custom events in one request. Access requires `events:send`.
+
+**Request and answer:**
+- `data` holds the events. Each event has the fields of [Send Event](/api-reference/events/send-event).
+- AhaSend checks each event alone, as [Send Event](/api-reference/events/send-event) checks it, and a refused event does not stop the others.
+- The answer is `202`. Its `data` gives one result per event, in the order of the request: the outcome and the ID of the event, or the reason that it was not stored. `stored` and `failed` count the results. See [Send events in a batch](/api-reference/events/overview#send-events-in-a-batch).
+- A request that is not one object with `data`, or that has no event or more than 100, answers `400`.
+
+**Limits:**
+- The request body is at most 500,000 bytes. A larger body answers `413`.
+- An account sends at most 10 batch requests a second. A request over the limit answers `429` with `Retry-After`. See [API rate limits](/api-reference/rate-limits#event-batches).
+
+This operation accepts an `Idempotency-Key` header. A request with a key stores its events at most once, and its `202` and `400` answers are stored and replayed. An event that failed because of an error in AhaSend can be sent again in a new request, with a new key. See [Idempotency](/api-reference/events/overview#idempotency).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

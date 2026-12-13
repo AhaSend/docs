@@ -1,0 +1,23 @@
+---
+title: "List a Contact's Automation Runs via the API"
+sidebarTitle: "List a Contact's Automation Runs"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/contacts/{id_or_email}/automation-runs"
+description: "List the runs of one AhaSend contact in every automation, test runs included, newest first, by contact ID or email address."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the runs of one contact in every automation that is not deleted, test runs included, newest first. Access requires `automations:read` and `contacts:read`, because the request reads a contact.
+
+`{id_or_email}` is the contact ID or its email address. Percent-encode an email address exactly once. See [Name a contact in the path](/api-reference/contacts/overview#name-a-contact-in-the-path).
+
+A run is kept 30 days after it ends. A contact that does not exist answers `404`. See [The runs of a contact](/automations/reports#the-runs-of-a-contact).
+
+Pages use cursors: send `after` or `before`, not both. See [Runs](/api-reference/automations/overview#runs).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Contact](/api-reference/contacts/get-contact).
+- [Automations API overview](/api-reference/automations/overview), [Contacts API overview](/api-reference/contacts/overview), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

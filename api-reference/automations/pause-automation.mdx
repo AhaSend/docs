@@ -1,0 +1,23 @@
+---
+title: "Pause an Automation via the API"
+sidebarTitle: "Pause Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/pause"
+description: "Pause an active or stopped AhaSend automation. No run starts, and each live run holds in its step until you resume the automation."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API makes an `active` or `stopped` automation `paused`. Access requires `automations:write`.
+
+No run starts, and each live run holds in its step until a resume. An event that comes while the automation is paused starts no run, also after the resume. See [States](/automations#states).
+
+An automation in any other state answers `409`, such as `Only an active or stopped automation can be paused. This automation's state is draft.` An automation that could not be written now also answers `409`, with `The automation is being changed. Try again in a moment.`
+
+To let the held runs go on, use [Resume Automation](/api-reference/automations/resume-automation).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Resume Automation](/api-reference/automations/resume-automation).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

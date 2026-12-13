@@ -6,7 +6,7 @@ description: "The contact.updated webhook fires when a field of an AhaSend conta
 ---
 
 
-AhaSend sends this event when a field of a contact changes: `email`, `first_name`, `last_name`, `status`, `status_reason`, or `attributes`.
+AhaSend sends this event when a field of a contact changes: `email`, `external_id`, `first_name`, `last_name`, `language`, `status`, `status_reason`, or `attributes`.
 
 `data.contact` is the contact as it was right after the change. `data.changed_fields` lists the fields whose values changed; a change to any key of `attributes` lists `attributes`. In rare cases, when two batch requests write the same new contact at the same time, `changed_fields` lists every field that the later request set.
 

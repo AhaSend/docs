@@ -1,0 +1,21 @@
+---
+title: "Stop an Automation via the API"
+sidebarTitle: "Stop Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/stop"
+description: "Close an active or paused AhaSend automation to new contacts. No run starts, and the live runs, also those that a pause held, go on to their end."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API makes an `active` or `paused` automation `stopped`, which the dashboard shows as **Closed**. Access requires `automations:write`.
+
+No run starts, and the live runs, also the ones that a pause held, go on to their end. To end them, use [Cancel Automation Runs](/api-reference/automations/cancel-automation-runs). To start runs again, use [Resume Automation](/api-reference/automations/resume-automation). See [States](/automations#states).
+
+An automation in any other state answers `409`, such as `Only an active or paused automation can be stopped. This automation's state is draft.` An automation that could not be written now also answers `409`, with `The automation is being changed. Try again in a moment.`
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Pause Automation](/api-reference/automations/pause-automation).
+- [Automations API overview](/api-reference/automations/overview), [Automations overview](/automations), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

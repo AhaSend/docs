@@ -1,7 +1,7 @@
 ---
 title: "Creating a Campaign"
 sidebarTitle: "Creating a Campaign"
-description: "Create an AhaSend campaign: name, sender, lists and segments, subject and preview text, design, personalization with contact fields and the unsubscribe link."
+description: "Create an AhaSend campaign: name, sender, lists and segments, subject and preview text, design, personalization and the unsubscribe link."
 icon: "pen-to-square"
 ---
 
@@ -9,7 +9,7 @@ A campaign is one email to one or more lists and segments. This page walks throu
 
 ## Name and start point
 
-Under **Marketing > Campaigns**, click **Create Campaign**. Give it a name that you will recognize in the list later, such as "October newsletter"; recipients never see it. Under **Start From**, start from scratch or from a copy of one of your [campaign templates](/campaigns/templates).
+Under **Marketing → Campaigns**, click **Create Campaign**. Give it a name that you will recognize in the list later, such as "October newsletter"; recipients never see it. Under **Start From**, start from scratch or from a copy of one of your [campaign templates](/campaigns/templates).
 
 To send a campaign again, for example next month's edition, **duplicate** an existing campaign instead. The copy is a new draft with the same sender, recipients, subject and design.
 
@@ -41,14 +41,14 @@ A campaign started from scratch gets its design on the campaign page: choose the
 
 ### Personalization
 
-Write a contact field between double braces and each recipient sees their own value:
+Write `email`, `first_name`, `last_name`, `language` or the key of a [contact field](/campaigns/contacts-and-lists#custom-fields) between double braces, and each recipient sees their own value:
 
 ```text
 Hi {{ first_name }},
 Here is the October update for {{ company_name }}.
 ```
 
-The standard fields are `email`, `first_name` and `last_name`; your [custom fields](/campaigns/contacts-and-lists#custom-fields) are available under their key, shown as the template variable under **Marketing > Contact fields**. Give a default for contacts where the field is empty:
+Under **Marketing → Contact fields**, **Edit Field Name** shows the key of each contact field as its **Template variable**. Give a default for contacts where the field is empty:
 
 ```text
 Hi {{ first_name|default("there") }},

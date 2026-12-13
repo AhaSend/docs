@@ -1,0 +1,32 @@
+---
+title: "Simulate an Automation via the API"
+sidebarTitle: "Simulate Automation"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/simulate"
+description: "Run an AhaSend automation definition for one contact without acting: no run is stored, no email is sent and no contact or list changes. See each step."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API runs a definition for one contact of the account without acting: it stores no run, sends no email and changes no contact or list. Access requires `automations:read` and `contacts:read`, because the answer holds the data of the trigger.
+
+**Request:**
+- `type` and `definition` are required. The definition is not saved. It is checked as [Get Automation](/api-reference/automations/get-automation) checks a draft, and a definition with any problem answers `400`.
+- Name the contact with exactly one of `contact_id`, `email` and `external_id`.
+- `event_id` names a stored event of the contact, as [Send Event](/api-reference/events/send-event) and [List Events](/api-reference/events/get-events) give it. The run starts from that event, by the first trigger that matches it, at the time the event was received.
+- Without `event_id`, the run starts at now from an event given as [Test Automation](/api-reference/automations/test-automation) gives one, with `trigger_position` and `data`. An `event_id` with `trigger_position` or `data` answers `400`, and so does a stored event that matches none of the definition's triggers.
+
+**The simulated run:**
+- The clock jumps over each wait. Conditions read the contact as it is now.
+- A `wait_for_event` step takes the first of the contact's stored events that it matches and that was received while it waited.
+- The answer gives the `status` and the `reason` of the run, each step that it visited, and the run data at the end. `status` is `active` for a run whose step failed for now, which a live run would try again.
+
+The contact's events are read for at most 15 seconds, and a read that does not finish in time answers `503`. A contact that does not exist, or an `event_id` that the contact has no stored event of, answers `404`.
+
+See [Simulate a run](/automations/testing#simulate-a-run).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Preview Automation](/api-reference/automations/preview-automation).
+- [Automations API overview](/api-reference/automations/overview), [Testing](/automations/testing), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

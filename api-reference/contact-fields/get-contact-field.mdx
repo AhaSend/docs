@@ -1,0 +1,16 @@
+---
+title: "Get a Contact Field via the API"
+sidebarTitle: "Get Contact Field"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/contact-fields/{key}"
+description: "Retrieve one contact field of your AhaSend account by its key, with the label that the dashboard shows and the type that its values are stored as."
+---
+
+
+The AhaSend API returns one contact field of the account. Access requires `contact-fields:read`.
+
+`{key}` is the key of the field. The rules of a key apply to new fields only, so a field can have a key that breaks them. A key that the account has no field for answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Update Contact Field](/api-reference/contact-fields/update-contact-field).
+- [Contact Fields API overview](/api-reference/contact-fields/overview), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

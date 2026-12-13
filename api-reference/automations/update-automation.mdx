@@ -1,0 +1,36 @@
+---
+title: "Update an Automation via the API"
+sidebarTitle: "Update Automation"
+openapi: "/openapi.yaml PUT /v2/accounts/{account_id}/automations/{automation_id}"
+description: "Change the name, time zone, type or draft of an AhaSend automation. The published version stays until a publish, and a stale If-Match revision answers 412."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API changes the fields that the request names and keeps the others. Access requires `automations:write`.
+
+**Fields:**
+- A field that you leave out or send as `null` keeps its value.
+- `timezone` needs no publish: it applies at once, also to the steps that live runs still have to do.
+- `type` can change until the first publish. A change after it answers `400`.
+- `definition` replaces the draft, or makes one when the automation has none. The published version does not change: [Publish Automation](/api-reference/automations/publish-automation) publishes the draft.
+- A draft that waits for the content checks of a publish is a `draft` again, and that publish ends.
+
+**Problems:**
+- A definition with no fault of structure is saved, unfinished or not. No problem of the draft refuses an update.
+- The answer's `problems` names the problems of the draft: those of the definition that the request saves, or, for a request without one, those of the stored draft under the type and the time zone that the update leaves.
+- A definition with a fault of structure answers `400`, and the message names each problem by its path. See [Faults and problems](/api-reference/automations/overview#faults-and-problems).
+
+**Revision:**
+- Each update raises the automation's `revision` by one.
+- Send the revision that you read in the `If-Match` header, as `"3"` or `3`. When the automation has another revision, because a save came after the read, the request answers `412` and changes nothing. Read the automation again, and make the change on its current revision.
+- Leave the header out, or send `*`, to check no revision. Any other value, a list or a weak tag (`W/"3"`) among them, answers `400`. See [Revisions](/api-reference/automations/overview#revisions).
+
+An automation that could not be written now answers `409` with `The automation is being changed. Try again in a moment.`
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Automation](/api-reference/automations/get-automation).
+- [Automations API overview](/api-reference/automations/overview), [Triggers and steps](/automations/triggers-and-steps), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

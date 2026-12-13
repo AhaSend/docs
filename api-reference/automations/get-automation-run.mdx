@@ -1,0 +1,23 @@
+---
+title: "Get an Automation Run via the API"
+sidebarTitle: "Get Automation Run"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/automations/{automation_id}/runs/{run_id}"
+description: "Retrieve one run of an AhaSend automation by ID with its status, the reason it ended and its step visits, and for a test run the time on its clock."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns one run of the automation with its step visits. Access requires `automations:read` and `contacts:read`, because a run holds the data of its trigger.
+
+- `reason` says why the run ended. It is `null` for a live run and for a completed one. See [Run statuses](/automations/reports#run-statuses).
+- `visits` lists the steps that the run left or ended in, in the order of `seq`.
+- For a test run, `clock_at` is the time on its clock, and `clock_wake_at` is the time on it at which its wait ends. See [Test runs](/api-reference/automations/overview#test-runs).
+
+An automation or a run that does not exist answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Automation Runs](/api-reference/automations/get-automation-runs).
+- [Automations API overview](/api-reference/automations/overview), [Reports and runs](/automations/reports), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

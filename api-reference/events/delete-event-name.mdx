@@ -1,0 +1,21 @@
+---
+title: "Delete an Event Name via the API"
+sidebarTitle: "Delete Event Name"
+openapi: "/openapi.yaml DELETE /v2/accounts/{account_id}/events/names/{name}"
+description: "Delete a custom event name that has no last event from your AhaSend account, such as a saved name that never had an event. Automations that name it stay."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API deletes an event name that has no `last_event_on`: a saved name that has had no event, or whose last event was removed after the 180 days that events are kept. Access requires `events:delete`.
+
+A name with the day of a last event answers `409`. For a saved name, the message says when the name can be deleted. For a name that was not saved, it says when the name leaves the list by itself. See [The Events pages](/automations/events#the-events-pages).
+
+An automation that names the event stays as it is. A name that the account does not have answers `404`.
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [List Event Names](/api-reference/events/get-event-names).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

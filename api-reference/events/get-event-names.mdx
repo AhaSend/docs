@@ -1,0 +1,21 @@
+---
+title: "List Event Names via the API"
+sidebarTitle: "List Event Names"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/events/names"
+description: "List the custom event names of your AhaSend account, each with the types of its fields and the day of its last event, in one answer without pages."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the account's custom event names, by name. Access requires `events:read`.
+
+Each name gives the types of its fields in `fields`, and `last_event_on`, the day in UTC of its last event. The list holds the names that the account has stored events of, and the names that it saved. A name that was not saved leaves the list when its last event is removed, after the 180 days that events are kept. A saved name stays until it is deleted.
+
+An account has at most 500 names, so the answer has no pages. See [Event names](/api-reference/events/overview#event-names).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Save Event Name](/api-reference/events/save-event-name).
+- [Events API overview](/api-reference/events/overview), [Events](/automations/events), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

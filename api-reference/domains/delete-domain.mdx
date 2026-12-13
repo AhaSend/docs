@@ -8,6 +8,8 @@ description: "Remove a sending domain from your AhaSend account. After deletion 
 
 The AhaSend API deletes a domain.
 
+A domain that an [automation](/automations#what-automations-protect) uses cannot be deleted. The API answers `409`, and the message names the automations: `Used by automations: A, B. Change those automations first.`
+
 ## Related guides
 
 - [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Domain setup](/domains).

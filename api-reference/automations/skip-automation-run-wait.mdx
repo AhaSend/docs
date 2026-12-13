@@ -1,0 +1,24 @@
+---
+title: "Skip the Wait of a Test Run via the API"
+sidebarTitle: "Skip Automation Run Wait"
+openapi: "/openapi.yaml POST /v2/accounts/{account_id}/automations/{automation_id}/runs/{run_id}/skip-wait"
+description: "Move the clock of an AhaSend automation test run to the end of its wait, so that a delay step leaves and a wait for an event leaves by its time-out."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API moves the clock of a test run that waits on its clock to the end of that wait, as `clock_wake_at` gives it, and the run goes on. Access requires `automations:write`.
+
+A `delay` step leaves, and a `wait_for_event` step leaves by `timeout`.
+
+- `step_id` is required. Name the step that the run waits in, so that a request that is sent again after the run moved on changes nothing.
+- The API answers `409` when the run is not a test run, is not `active`, is not at `step_id`, or does not wait on its clock.
+
+See [Test runs](/api-reference/automations/overview#test-runs) and [The test clock](/automations/testing#the-test-clock).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Send Automation Run Event](/api-reference/automations/send-automation-run-event).
+- [Automations API overview](/api-reference/automations/overview), [Testing](/automations/testing), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

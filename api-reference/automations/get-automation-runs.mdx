@@ -1,0 +1,23 @@
+---
+title: "List the Runs of an Automation via the API"
+sidebarTitle: "List Automation Runs"
+openapi: "/openapi.yaml GET /v2/accounts/{account_id}/automations/{automation_id}/runs"
+description: "List the runs of an AhaSend automation, test runs included, newest first, or only the runs in one status, such as active, completed or failed."
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend API returns the automation's runs, test runs included, newest first. Access requires `automations:read` and `contacts:read`, because runs hold the data of their triggers.
+
+- `status` returns only the runs in one status: `active`, `paused`, `completed`, `exited`, `failed` or `cancelled`. See [Run statuses](/automations/reports#run-statuses).
+- `test` marks a test run, and `sandbox` a test run whose emails go to the sandbox.
+- A run is kept 30 days after it ends.
+
+To read the step visits of a run, use [Get Automation Run](/api-reference/automations/get-automation-run). Pages use cursors: send `after` or `before`, not both. See [Runs](/api-reference/automations/overview#runs).
+
+## Related guides
+
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Get Automation Run](/api-reference/automations/get-automation-run).
+- [Automations API overview](/api-reference/automations/overview), [Reports and runs](/automations/reports), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).
