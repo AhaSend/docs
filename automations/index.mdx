@@ -1,0 +1,110 @@
+---
+title: "Automations: Email Flows for Each Contact"
+sidebarTitle: "Overview"
+description: "AhaSend automations take each contact through steps that send email, wait, check conditions and wait for events. Learn the types, versions, states and limits."
+icon: "diagram-project"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+An AhaSend automation takes one contact at a time through a series of steps: it sends email, waits, checks conditions, waits for events and changes the contact. This page explains what starts an automation, its two types, its draft and live versions, its states, what it protects from a delete and its limits.
+
+## How an automation works
+
+Each contact that starts an automation gets a run, which goes through the steps one after the other. A run starts when:
+
+- Your app sends an [event](/automations/events) of the contact, such as `order.created`.
+- The contact subscribes to a list, unsubscribes from it or is removed from it.
+- The contact enters or leaves a [segment](/campaigns/segments).
+- A new contact is created.
+
+[Triggers and steps](/automations/triggers-and-steps) explains what starts, steers and ends a run. You build the steps in the [builder](/automations/builder) or through the [Automations API](/api-reference/automations/overview).
+
+## The automations switch
+
+Automations and events are switched on for each account. A sub-account has its own switch and does not follow its parent account.
+
+Without the switch, the **Marketing** menu has no **Automations** and **Events**. An API key cannot get the `automations` and `events` scopes, so the API answers `403` to their endpoints. A key that got one of these scopes while the switch was on gets `404`.
+
+[Contact fields](/campaigns/contacts-and-lists#custom-fields) and the [external ID](/campaigns/contacts-and-lists#external-id) of contacts do not need the switch. They work for every account with the marketing features.
+
+## Marketing and transactional automations
+
+An automation is marketing or transactional. A marketing automation sends marketing email, and a transactional automation sends transactional email, such as an order confirmation. You can change the type until the first publish. [Emails in automations](/automations/emails) explains what each type sends and to whom.
+
+## Draft and live versions
+
+You change an automation in its draft. **Publish** makes the draft the live version. New runs start on the live version, and a run finishes on the version that it started on, so a publish does not change the runs that are already going.
+
+Two settings apply at once, without a publish: the name and the time zone. A new time zone also applies to the steps that live runs still have to do.
+
+The emails of a marketing automation pass an automatic content check before the publish completes. When an email does not pass, the draft comes back with a note that names the step. The note does not give the reason: change the email, or contact [support](mailto:support@ahasend.com).
+
+## States
+
+| State | API `state` | What happens |
+|---|---|---|
+| **Draft** | `draft` | Nothing is published yet, so no contacts enter. Only test runs run. |
+| **Active** | `active` | New contacts enter, and the contacts inside go on. |
+| **Paused** | `paused` | No new contacts enter, and each live run holds in its step until you resume or close the automation. |
+| **Closed** | `stopped` | No new contacts enter. The live runs, also those that a pause held, go on to their end. |
+
+The first publish makes an automation **Active**. An event that comes while the automation is **Paused** or **Closed** starts no run, also after a resume.
+
+The page of an automation, and the menu of its builder, have the actions of its state:
+
+| State | Actions |
+|---|---|
+| **Active** | **Pause**, **Close to new contacts**, **Cancel runs** |
+| **Paused** | **Resume**, **Close to new contacts**, **Cancel runs** |
+| **Closed** | **Reopen to new contacts**, **Pause**, **Cancel runs** |
+| **Draft** | **Cancel runs**, while a test run is live |
+
+**Close to new contacts** and **Cancel runs** ask before they act. **Cancel runs** ends every live run where it is, as `cancelled`, and ends the test runs too. You cannot undo it.
+
+## What automations protect
+
+An automation with live runs cannot be deleted: `An automation with live runs cannot be deleted. Cancel its runs, or wait for them to end, first.` A delete removes the numbers and the runs of the automation.
+
+A list, segment, campaign, campaign template, transactional template, domain or contact field that the draft or the live version of an automation uses cannot be deleted. The message names the automations: `Used by automations: A, B. Change those automations first.` A domain that an automation sends from also cannot [move to a sub-account](/scale/sub-accounts#move-a-domain-to-a-sub-account).
+
+An older version holds nothing back. When a run on an older version needs something that was deleted, the run ends as `failed`, and its reason names what is missing.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Automations | 100 per account. Deleted automations do not count. |
+| Steps, triggers and exit rules | 100 steps, 5 triggers and 5 exit rules per version |
+| Size of a version | A definition is at most 262,144 bytes as stored |
+| Step name and description | A name has at most 100 characters, a description at most 1,000 |
+| Delays and time-outs | A delay, a wait time-out or the `after` time of the entry rule is 1 minute to 365 days, written as a whole number and `m`, `h`, `d` or `w`, such as `15m` or `3d` |
+| Exit reason | 1 to 255 characters |
+| Entries | A contact enters one automation at most 100 times in 24 hours |
+| Run key | At most 255 characters |
+| Run data | At most 256 KB. A write that takes it over ends the run as `failed`. |
+| Entry preview | Reads up to 30 days. A segment keeps its entries and exits for 30 days. |
+| Test runs | A test run that stays 7 days in one step ends as `cancelled` |
+| Runs | A run is kept 30 days after it ends |
+| Step numbers | The visit counts of a step cover the step visits that are kept, those of the last 400 days. The email counts reach back to the first email of the step. |
+| Events | Kept 180 days |
+| Event names | 500 per account |
+| Event data | A JSON object of at most 32,768 bytes as stored, at most 10 levels deep |
+| Event time | `occurred_at` is at most 5 minutes ahead of AhaSend's time. An event that happened more than 72 hours before it is sent is stored, and starts, wakes and ends no run. |
+| Field types of an event | 50 fields with a type per event name. A field name has 1 to 100 characters. |
+
+## Where things are in the dashboard
+
+| Place | What you find there |
+|---|---|
+| **Marketing → Automations** | Your automations. Each one has a page with its report and runs, and a builder. |
+| **Marketing → Events** | The event names of your account, with the types of their fields and the automations that use them |
+| A contact's page | The **Automations** card with the contact's runs. See [The runs of a contact](/automations/reports#the-runs-of-a-contact). |
+
+## Related guides
+
+- [Building an automation](/automations/builder), [Triggers and steps](/automations/triggers-and-steps), [Emails](/automations/emails), [Events](/automations/events).
+- [Testing](/automations/testing), [Reports and runs](/automations/reports), [Automations API overview](/api-reference/automations/overview), [Events API overview](/api-reference/events/overview).
+- [Campaign Builder overview](/campaigns), [Contacts and lists](/campaigns/contacts-and-lists), [Segments](/campaigns/segments).

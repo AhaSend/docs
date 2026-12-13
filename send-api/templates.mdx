@@ -130,6 +130,10 @@ What the request can set, and what it cannot:
 
 The [Node.js SDK](/guides/nodejs-sdk) (`@ahasend/sdk` 0.3.0 and later) and the [Go SDK](/guides/go-sdk) (v0.3.0 and later) cover template sends; see the [changelog](/changelog) for the release.
 
+### Send from an automation
+
+A transactional [automation](/automations/emails) can send a template from an email step. Each send uses the version of the template that is published at that time, and its messages count in the statistics of the template, as other template sends do. While the draft or the live version of an automation uses a template, the template cannot be deleted, and the message names the automations.
+
 ### Permissions
 
 Sending a template needs a key that can send from the sender's domain: `messages:send:all` or the domain-specific send scope. No `templates` scope is needed to send. Creating, editing and publishing templates needs `templates:write`; deleting needs `templates:delete`. See [Permission scopes](/api-reference/scopes).

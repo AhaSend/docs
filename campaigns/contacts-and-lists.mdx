@@ -51,7 +51,7 @@ The external ID is your own ID for a contact, such as its user ID in your app. I
 
 - On the contact's page, **Contact Details** shows the **External ID**. To set, change or remove it, click **Edit**.
 - **Export CSV** writes it in the `external_id` column.
-- Your app sets it through the [Contacts API](/api-reference/contacts/overview#external-id), and an event that creates a contact sets it too.
+- Your app sets it through the [Contacts API](/api-reference/contacts/overview#external-id), and an [event](/automations/events#name-the-contact) that creates a contact sets it too.
 
 The CSV import does not set the external ID. An email cannot print it, and a segment cannot filter on it.
 
@@ -138,7 +138,7 @@ A campaign to the list reaches a contact only when its list status is Confirmed 
 | Stop email from one list | Set the list status to unsubscribed with [Add or Update a List Contact](/api-reference/lists/upsert-list-contact) | Can be undone: **Add to List** on the contact's page subscribes the contact again. The record of the unsubscribe stays |
 | Stop email from every list and segment | Set `unsubscribed: true` with [Update Contact](/api-reference/contacts/update-contact) | Can be undone through the API; the memberships stay |
 | Take a contact off a list | **Remove** on the list page or on the contact's page | The membership and its unsubscribe record are deleted, so a later import adds the contact again, silently. A complained membership cannot be removed |
-| Delete a list | On the list's page, **Actions > Delete List** | The list is gone; the contacts and their unsubscribes and complaints are kept. A list that an unfinished campaign uses, or that a segment uses in a rule, cannot be deleted |
+| Delete a list | On the list's page, **Actions > Delete List** | The list is gone; the contacts and their unsubscribes and complaints are kept. A list that an unfinished campaign uses, that a segment uses in a rule, or that an [automation](/automations#what-automations-protect) uses, cannot be deleted |
 | Delete a contact | Delete it on the Contacts page | The contact and its history are gone |
 
 The dashboard has no button to unsubscribe a contact; recipients unsubscribe themselves with the link in a campaign. To stop marketing email to a contact yourself, unsubscribe it through the API rather than removing it.

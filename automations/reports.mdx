@@ -1,0 +1,64 @@
+---
+title: "Automation Reports and Runs"
+sidebarTitle: "Reports and Runs"
+description: "Read the report of an AhaSend automation: runs, emails and the numbers of each step for a date range, the runs and their statuses, and the runs of a contact."
+icon: "chart-simple"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+Each AhaSend automation has a report page with its numbers and its runs. This page explains the report, its date range, the runs and their statuses, the runs of a contact and how long runs are kept.
+
+## The report page
+
+Click the name of an automation under **Marketing → Automations** to open its report page. The head shows the name, the type, the state and the live version, with the actions of the state and **Edit**, which opens the builder. A note says when the draft has changes that are not published yet, or when the last publish did not go through. The page has two tabs: **Overview** and **Runs**.
+
+An automation that was never published shows **No numbers yet** in place of the numbers. Its runs are test runs, and the **Runs** tab lists them.
+
+## Overview
+
+- Six tiles: **Runs started**, **Live runs**, **Delivered**, **Opens**, **Clicks** and **Bounces** with the complaints.
+- **Over time**: the emails or the runs started of each day, as a chart or as a table.
+- **Steps**: each step of the live version, in the order of the flow, with the runs that entered it, the runs in it now and the runs that left by each exit. A step with one exit counts its runs as **Went on**, or as **Completed** when the exit has no next step. **Ended here** counts the runs that ended in the step.
+- **Emails**: each email step, with its subject, the emails sent and delivered, the opens and the clicks, the bounces, the complaints and the suppressed emails.
+- **Newest runs**: the 10 newest runs. **See all runs** opens the **Runs** tab.
+
+Opens and clicks are counts, not rates. [Campaign reports](/campaigns/reports) explains how opens and clicks are counted.
+
+### Date range
+
+The numbers cover a date range in your time zone: **Since the last publish**, **Last 7 days**, **Last 30 days**, **Last 90 days** or two dates that you pick. The page opens on the last 30 days. **Live runs** and the runs in a step now show the state at the time that you open the page, whatever the dates. A number that could not be read shows "—".
+
+The visit counts of a step reach back a limited time, and runs are kept a limited time after they end ([Limits](/automations#limits)).
+
+## Runs
+
+The **Runs** tab lists the runs of the automation, newest first, test runs included. Filter them by **All**, **Active**, **Paused**, **Completed**, **Exited**, **Failed** or **Cancelled**. A test run is marked **Test**, and a run of an older version is marked **Older version**. [Testing](/automations/testing#what-a-test-run-counts) says what test runs count. **Show on the flow** opens the run on its version in the builder.
+
+### Run statuses
+
+| Status | API `status` | Meaning |
+|---|---|---|
+| **Active** | `active` | Live: the run is in its step, or waits in it. |
+| **Paused** | `paused` | Live and held in its step, because the automation is paused. |
+| **Completed** | `completed` | The run left a step by an exit with no next step. |
+| **Exited** | `exited` | An exit step, an exit rule or a consent change of a marketing automation ended the run, or the contact could not get an email and the step has no **Not sent** path. |
+| **Failed** | `failed` | A step failed for good. |
+| **Cancelled** | `cancelled` | The run was canceled, with **Cancel runs**, **Cancel the test run** or through the API, or a test run stayed too long in one step. |
+
+A run that exited, failed or was canceled gives its reason, such as the reason of an exit step. A live run and a completed run have none.
+
+## The runs of a contact
+
+A contact's page has an **Automations** card with the contact's runs. When the contact has more runs than the card shows, **View all automation runs** opens all of them. Through the API, List a Contact's Automation Runs reads them.
+
+## Deleted contacts
+
+Deleting a contact removes its runs and, in the background, its stored events. The numbers of the automation stay as they are.
+
+## Related guides
+
+- [Automations overview](/automations), [Testing](/automations/testing), [Emails](/automations/emails).
+- [Campaign reports](/campaigns/reports), [Automations API overview](/api-reference/automations/overview).

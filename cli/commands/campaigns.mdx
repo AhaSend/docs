@@ -172,7 +172,7 @@ ahasend lists delete "$LIST_ID" --force
 
 The script stops at the first command that fails, and then deletes nothing. If it stops early, find what it made with `ahasend campaigns list --status draft`, `ahasend campaigns templates list` and `ahasend lists list --name "Docs test"`, and delete each with `campaigns delete`, `campaigns templates delete` or `lists delete`. Delete the campaigns before the list.
 
-The API also refuses to delete a campaign or a list while a segment refers to it, and names those segments; see [delete a segment](/campaigns/segments#delete-a-segment).
+The API also refuses to delete a campaign or a list while a segment or an [automation](/automations#what-automations-protect) refers to it, and names those segments or automations; see [delete a segment](/campaigns/segments#delete-a-segment).
 
 `campaigns delete` and `campaigns templates delete` ask for confirmation first; see [prompts](/cli/configuration#prompts). To copy a campaign in any status into a new draft, use `campaigns duplicate`. The copy gets the campaign's design, subject, preview text, sender, reply-to, and the lists and segments of its audience that still exist; a segment that is building can make the copy fail, as [Choose the audience](#choose-the-audience) describes. Without `--name`, the copy is named "Copy of" and the campaign's name.
 

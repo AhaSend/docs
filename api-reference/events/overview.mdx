@@ -1,0 +1,124 @@
+---
+title: "Events API Overview"
+sidebarTitle: "Introduction"
+description: "Send the events of your contacts to AhaSend through the API, one at a time or in batches, read stored events and manage event names with their field types."
+icon: "wave-square"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend Events API stores the events of your contacts, which start, steer and end [automation](/automations) runs, and manages your event names with the types of their fields. This page explains the requests, the answers and the rules that apply to all event operations. The rules of event names, field types and event times are on [Events](/automations/events).
+
+## Send an event
+
+Send Event stores one event and answers `202` with an `event_receipt`: the `id` of the stored event, the `contact_id` of its contact and `dispatched`, which is `false` for an event that is stored only because it happened too long ago. [Events](/automations/events#send-an-event) has an example.
+
+A refused event answers `400`, and the `message` gives the reason, such as a value that does not fit the type of its field: `data.total must be a number, or text that is a number, such as "12.50"`.
+
+## Send events in a batch
+
+Send Events in a Batch stores up to 100 events, in `data`.
+
+```bash
+curl -X POST "https://api.ahasend.com/v2/accounts/{account_id}/events/batch" \
+  -H "Authorization: Bearer $AHASEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "data": [
+      { "event": "order.created", "email": "ada@example.com", "data": { "order_id": "A-1043", "total": 42 } },
+      { "event": "order.created", "external_id": "crm-9999", "data": { "order_id": "A-1044" } }
+    ]
+  }'
+```
+
+AhaSend checks each event alone, as Send Event checks it, so a refused event does not stop the others. The answer is `202`, with the count of stored and failed events and one result per event, in the order of the request:
+
+```json
+{
+  "object": "list",
+  "stored": 1,
+  "failed": 1,
+  "data": [
+    { "position": 0, "outcome": "stored", "id": "0192b8a4-5e6f-7a3b-9c1d-2e4f6a8b0c1e" },
+    { "position": 1, "outcome": "failed", "reason": "external_id names no contact of the account; give an email too to make the contact" }
+  ]
+}
+```
+
+| `outcome` | Meaning |
+|---|---|
+| `stored` | The event is stored and went to the automations that listen for it. |
+| `stored_not_dispatched` | The event is stored only, because it happened too long ago. |
+| `failed` | The event is not stored, for the `reason`. |
+
+A batch answers `400` only when the request is not one object with `data`, or has no event or more events than a batch takes. An event that failed because of an error in AhaSend can be sent again in a new request, with a new `Idempotency-Key`. Batch requests have a rate limit of their own; a request over it answers `429` with a `Retry-After` header. See [API rate limits](/api-reference/rate-limits#event-batches).
+
+## Contact refusals
+
+An event names its contact as [Events](/automations/events#name-the-contact) explains. These events are refused, with a `400` from Send Event or a `failed` result in a batch:
+
+| Request | `message` or `reason` |
+|---|---|
+| `contact_id` with `email` or `external_id` | `contact_id names the contact alone; give it without email and external_id` |
+| No `contact_id`, `email` or `external_id` | `name the contact with contact_id, email or external_id` |
+| A `contact_id` that the account does not have | `contact_id names no contact of the account` |
+| An `external_id` that the account does not have, without `email` | `external_id names no contact of the account; give an email too to make the contact` |
+| An `email` and an `external_id` of two different contacts | `email and external_id name two different contacts` |
+
+## List events
+
+List Events returns the stored events of a contact, of an event name or of both, latest received first. Name the contact with one of `contact_id`, `email` and `external_id`, and the event name with `event`. `from_time` and `to_time` bound the time that AhaSend received the events, both included. A contact that the account does not have answers `404`.
+
+A read that takes more than 15 seconds stops with `503`. Narrow the window with `from_time` and `to_time`, and try again.
+
+Events are kept for a limited time ([Limits](/automations#limits)). Each page gives `pagination.has_more`, `pagination.next_cursor` and `pagination.previous_cursor`. Send `next_cursor` as `after` for the next page, or `previous_cursor` as `before` for the previous page.
+
+## Event names
+
+An `event_name` holds the `name`, the types of its fields in `fields` and `last_event_on`, the day in UTC of the name's last event.
+
+- List Event Names returns all event names of the account in one answer, by name: the names that it has stored events of, and the names that it saved.
+- Get Event Name returns one name.
+- Save Event Name saves a name with the types of its fields. The types replace all the types that the name had, and an empty `fields` saves the name without types.
+- Delete Event Name answers `409` for a name with a `last_event_on`. For a saved name, the message says from when on the name can be deleted; for a name that was not saved, it says when the name leaves the list by itself. [The Events pages](/automations/events#the-events-pages) explains which names can be deleted.
+
+## Request size
+
+The request body of Send Event and Save Event Name is at most 64,000 bytes, and that of Send Events in a Batch at most 500,000 bytes. A larger body answers `413`.
+
+## Status codes
+
+| Status | Cause |
+|--------|-------|
+| `202` | Send Event stored the event, or Send Events in a Batch checked its events. |
+| `400` | The request cannot be read, or an event, a query, a name or a field type is refused. |
+| `404` | The account has no such contact (List Events) or event name (Get Event Name, Delete Event Name). |
+| `409` | Delete Event Name: the name has a `last_event_on`. Send Event and Send Events in a Batch: a request with the same `Idempotency-Key` is still in progress. |
+| `413` | The request body is too large; see [Request size](#request-size). |
+| `422` | The `Idempotency-Key` was used with a different request. |
+| `429` | Too many requests. See [API rate limits](/api-reference/rate-limits). |
+| `503` | List Events could not read the events in time. |
+
+Do not use the `message` to tell the cases apart.
+
+## Scopes
+
+| Scope | Operations |
+|-------|------------|
+| `events:send` | Send Event, Send Events in a Batch |
+| `events:read` | List Event Names, Get Event Name, and List Events with `contacts:read` |
+| `events:write` | Save Event Name |
+| `events:delete` | Delete Event Name |
+
+List Events returns the data of contacts, so it needs `contacts:read` as well as `events:read`. Sending events does not. See [Permission scopes](/api-reference/scopes#events).
+
+## Idempotency
+
+Send Event and Send Events in a Batch accept an `Idempotency-Key` header. A request with a key stores its events at most once. Its `202` and `400` answers are stored and replayed with `Idempotent-Replayed: true`. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+
+## Related guides
+
+- [Events](/automations/events), [Automations overview](/automations), [Automations API overview](/api-reference/automations/overview), [Contacts API overview](/api-reference/contacts/overview).
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).

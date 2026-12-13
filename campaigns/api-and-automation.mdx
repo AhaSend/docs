@@ -7,7 +7,7 @@ icon: "code"
 
 Contacts, contact fields, lists, segments, campaign templates and campaigns are resources of the Management API. Contacts, lists, segments, campaign templates and campaigns also have tools in the MCP server, and the CLI has commands for all of them. You manage contact fields under **Marketing → Contact fields** and through the [Contact Fields API](/api-reference/contact-fields/overview). Simple Editor designs are read and written as [AhaML](/send-api/ahaml) through the API and the MCP server; some designs, such as one with an HTML block, cannot be read as AhaML (see [what a read prints](/send-api/ahaml#what-a-read-prints)). The dashboard, the API, the CLI and the MCP server all work on the same data, so a contact pushed from your app shows up in the dashboard at once, and a campaign drafted by an AI tool is there for you to review.
 
-## Typical automations
+## Typical tasks
 
 - **Keep contacts in sync.** Push each new signup from your app or website as it happens with [Create Contact](/api-reference/contacts/create-contact), or import up to 1,000 at once with [Batch Upsert Contacts](/api-reference/contacts/batch-upsert-contacts). Add them to lists with [Batch Add List Contacts](/api-reference/lists/batch-add-list-contacts). Batch Upsert Contacts updates contacts that already exist; Create Contact refuses an address that already exists with a `409`.
 - **Mirror unsubscribes.** When a user opts out in your app, set `unsubscribed: true` with [Update Contact](/api-reference/contacts/update-contact), or unsubscribe from one list with [Add or Update a List Contact](/api-reference/lists/upsert-list-contact).
@@ -16,7 +16,7 @@ Contacts, contact fields, lists, segments, campaign templates and campaigns are 
 
 ## API
 
-The [Campaigns API overview](/api-reference/campaigns/overview) walks through a campaign from draft to report, with the statuses, the issues and the idempotency rules. The [Contacts API](/api-reference/contacts/overview), [Contact Fields API](/api-reference/contact-fields/overview) and [Lists API](/api-reference/lists/overview) overviews explain contacts, their fields, memberships and consent, and the [Segments API](/api-reference/segments/overview) overview explains segment rules and who a campaign to a segment reaches.
+The [Campaigns API overview](/api-reference/campaigns/overview) walks through a campaign from draft to report, with the statuses, the issues and the idempotency rules. The [Contacts API](/api-reference/contacts/overview), [Contact Fields API](/api-reference/contact-fields/overview) and [Lists API](/api-reference/lists/overview) overviews explain contacts, their fields, memberships and consent, and the [Segments API](/api-reference/segments/overview) overview explains segment rules and who a campaign to a segment reaches. The [Automations API](/api-reference/automations/overview) overview explains how to build, publish and test [automations](/automations), which email each contact when it does something. Automations and events need the `automations` and `events` [scopes](/api-reference/scopes#automations).
 
 You need an API key with the `contacts`, `contact-fields`, `lists`, `segments`, `campaigns` and, for templates, `templates` scopes; legacy v1 keys cannot be used. See [permission scopes](/api-reference/scopes). The official [Node.js](/guides/nodejs-sdk) and [Go](/guides/go-sdk) SDKs cover these endpoints.
 

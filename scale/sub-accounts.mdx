@@ -133,6 +133,10 @@ The parent account can lift the pause. Fix the cause first, then use one of thes
 * **Dashboard:** go to **Settings > Sub-accounts** and open the sub-account. The **Paused domains** card lists each paused domain. Click **Lift pause**. The owners and admins of the parent account can do this.
 * **API:** call [Unpause Sub-Account Domain](/api-reference/sub-accounts/unpause-sub-account-domain) with a parent API key that has the `sub-accounts:suspend` scope.
 
+## Move a domain to a sub-account
+
+When the move option is available for your account, open the domain in the parent account and click **Move to a sub-account** to start a move. The move is permanent. A domain that an [automation](/automations#what-automations-protect) sends email from cannot move: `An automation sends email from this domain. Change its email steps to another domain, then try again.`
+
 ## Usage and billing
 
 The [usage endpoint](/api-reference/sub-accounts/get-sub-accounts-usage) returns current billing-period message volume and the proportional cost allocated to the parent and each active sub-account:

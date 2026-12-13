@@ -69,6 +69,10 @@ Transactional statistics, webhook and route stream, and test-trigger endpoints h
 - `/v2/accounts/{account_id}/statistics/transactional/bounce`
 - `/v2/accounts/{account_id}/statistics/transactional/delivery-time`
 
+### Event batches
+
+Send Events in a Batch, `POST /v2/accounts/{account_id}/events/batch`, also has a limit of its own: 10 requests per second per account. A request over this limit, or over the general limit, gets `429` with a `Retry-After` header. See the [Events API overview](/api-reference/events/overview#send-events-in-a-batch).
+
 ## Rate limit exceeded response
 
 When you exceed the rate limit, the API returns a `429 Too Many Requests` status code:

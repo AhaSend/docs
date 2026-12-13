@@ -220,6 +220,27 @@ Removing a contact from a list needs `lists:write`, not `lists:delete`. Listing 
 
 Previewing a definition, listing the members of a segment and listing the segments of a contact read contacts, so they need `contacts:read` as well as `segments:read`. See the [Segments API](/api-reference/segments/overview).
 
+### Events
+
+| Scope | Description |
+|-------|-------------|
+| `events:send` | Send custom events of contacts |
+| `events:read` | Read stored events and the account's event names |
+| `events:write` | Save event names with the types of their fields |
+| `events:delete` | Delete event names |
+
+The [Events API](/api-reference/events/overview#scopes) says which scopes each operation needs.
+
+### Automations
+
+| Scope | Description |
+|-------|-------------|
+| `automations:read` | Read automations, their versions and their runs |
+| `automations:write` | Create, change, publish and control automations |
+| `automations:delete` | Delete automations |
+
+The [Automations API](/api-reference/automations/overview#scopes) says which scopes each operation needs.
+
 ### API key management
 
 | Scope | Description |

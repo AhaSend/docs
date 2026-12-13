@@ -70,9 +70,9 @@ Contact events report changes to your contacts and to their list memberships. Th
 Contact and suppression events carry `origin`, which says who made the change:
 
 - `recipient`: the contact or recipient, through an unsubscribe link, a one-click unsubscribe, or a spam complaint
-- `api`: you, through the AhaSend API
+- `api`: you, through the AhaSend API, also when a [custom event](/automations/events#name-the-contact) that you send makes a contact
 - `dashboard`: you, through the AhaSend dashboard
-- `system`: AhaSend, for example after a bounce, an expired message or an email validation, or when AhaSend support makes the change
+- `system`: AhaSend, for example after a bounce, an expired message or an email validation, when a step of an [automation](/automations/triggers-and-steps#step-types) changes a contact or its lists, or when AhaSend support makes the change
 
 AhaSend can add an origin, so keep a fallback for a value you do not know. Message events and domain events have no `origin`. `domain.sending_type_changed` says who made the change in its `source`.
 

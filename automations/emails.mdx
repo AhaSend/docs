@@ -1,0 +1,82 @@
+---
+title: "Emails in Automations"
+sidebarTitle: "Emails"
+description: "What an AhaSend automation email sends and to whom: own emails and saved templates, marketing consent, unsubscribes, personalization and the Not sent path."
+icon: "envelope-open-text"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+A **Send email** step of an AhaSend automation sends one email to the contact of the run. This page explains the content of an email step, what marketing and transactional automations send and to whom, unsubscribes, personalization with contact fields and run data, the **Not sent** path and what happens when your account cannot send.
+
+## The content of an email step
+
+An email step sends its own email or a saved template:
+
+- An own email is designed in the builder for this step. It belongs to its automation and is on no Templates page. **Save as template** copies it to the Templates pages: as a campaign template in a marketing automation, and as a transactional template in a transactional one.
+- A saved template is a campaign template in a marketing automation, and a [transactional template](/send-api/templates) in a transactional one. Other sends can use the template too. **Make a copy for this step** turns the step's saved template into an own email, which you can change without an effect on the template.
+
+| | Marketing automation | Transactional automation |
+|---|---|---|
+| Content | A [campaign template](/campaigns/templates) or an own email | A [transactional template](/send-api/templates) or an own email |
+| Subject and preview text | Required | Optional. They replace the subject and the preview text of the template. An own email needs a subject. |
+| Sender | Required: an address on a verified domain of your account | Required: an address on a verified domain of your account |
+| Reply-to | Optional | Optional |
+
+The content of a marketing email, and of a transactional own email, is fixed at publish: a later change of the email or of the template reaches the automation at the next publish. A transactional template sends its published version at the time of each send, so a new publish of the template reaches the automation at once.
+
+## Marketing emails
+
+A marketing automation sends marketing mail. It counts against your [daily marketing limit](/campaigns/marketing-limit), and when the limit is used up, the email waits until it can go out. Each email carries an unsubscribe link and the one-click unsubscribe headers. A design without `{{ unsubscribe_url }}`, or with a view-in-browser link, cannot be published. See [the unsubscribe link](/campaigns/create#the-unsubscribe-link).
+
+### Who gets a marketing email
+
+AhaSend checks the contact at each send:
+
+- After a list trigger on `subscribed`, the contact must be able to get campaigns from that list. The unsubscribe link of the email unsubscribes the contact from that list.
+- After any other trigger, the contact must be able to get marketing email at all, as a [reachable member of a segment](/campaigns/segments#members-and-reachable-contacts) can. The unsubscribe link unsubscribes the contact from all of your marketing email.
+
+The run also ends, as `exited`, when the contact's consent changes:
+
+- In a run that a list trigger on `subscribed` started: when the contact unsubscribes from that list, makes a spam complaint about an email sent through that list, or leaves the list.
+- In any other run: when the contact unsubscribes from all of your marketing email, and on any spam complaint of the contact.
+
+AhaSend records a spam complaint about an automation email on the contact, as it records one about a campaign email.
+
+## Transactional emails
+
+A transactional automation sends transactional mail, with the suppression and unsubscribe rules of your other transactional email. It needs no list and no marketing consent.
+
+A transactional template that needs a variable that the run does not have ends the run as `failed`, and the reason names the variable.
+
+## Personalization
+
+An automation email prints the values of the contact as a campaign email does: `email`, `first_name`, `last_name`, `language` and the key of each contact field. See [personalization](/campaigns/create#personalization). It can also print the [run data](/automations/triggers-and-steps#run-data):
+
+```text
+Your order {{ trigger.data.order_id }} is on its way.
+Total paid: {{ events.wait_2.data.total }}
+```
+
+`trigger` is the event that started the run, and `events.wait_2` is the event that the step `wait_2` received. To tell whether a wait received its event, test its `event_id`:
+
+```text
+{% if events.wait_2.event_id %}Thank you for your payment.{% else %}Your order is not paid yet.{% endif %}
+```
+
+A value that the contact or the event does not have prints nothing. To print the data of a wait, its step ID must have no `-` and must not start with a digit. The IDs that the builder makes, such as `wait_2`, follow this rule. The [Automations API overview](/api-reference/automations/overview) gives the form of a step ID.
+
+## When the contact cannot get the email
+
+A contact who cannot get the email, such as a contact who unsubscribed, takes the **Not sent** path when the step has one. Without that path, the run ends as `exited`. Neither is a failure. To add the path, switch on **Add a “Not sent” path** in the panel of the step.
+
+## When your account cannot send
+
+When your account is blocked until a payment, or the sender domain is paused, the step waits and tries again. A block that lasts ends the run as `failed`.
+
+## Related guides
+
+- [Automations overview](/automations), [Triggers and steps](/automations/triggers-and-steps), [Testing](/automations/testing).
+- [Campaign templates](/campaigns/templates), [Transactional templates](/send-api/templates), [Daily marketing limit](/campaigns/marketing-limit), [Who can I send to?](/campaigns/who-can-i-send-to).

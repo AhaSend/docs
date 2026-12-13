@@ -15,6 +15,8 @@ The AhaSend changelog lists product releases, API changes and fixes by month, wi
 - **Resume a campaign that paused for payment.** When a campaign pauses because your account has no credits or plan emails left, its page shows a **Resume** button. Click it when your account can send again, and the campaign continues. If your account still cannot send, the page tells you why.
 - **Contact Fields API.** Add, read, rename and delete the contact fields of your account through the [Contact Fields API](/api-reference/contact-fields/overview), with the new `contact-fields:read`, `contact-fields:write` and `contact-fields:delete` scopes.
 - **External IDs for contacts.** Give each contact your own ID, such as its user ID in your app, as its [external ID](/campaigns/contacts-and-lists#external-id). It is unique in your account. You can set it on the contact's page or through the API, and find a contact by it with the `external_id` filter of List Contacts.
+- **Automations, in beta.** An [automation](/automations) takes each contact through steps that send email, wait, check conditions, wait for events and change the contact. Build it in the dashboard builder or through the [Automations API](/api-reference/automations/overview), test it, and read the numbers of each step on its report page. The new `automations` scopes cover its endpoints. To use automations, ask [support](mailto:support@ahasend.com) to switch them on for your account.
+- **Events.** Send what your contacts do, such as `order.created`, from your app with the [Events API](/api-reference/events/overview). An [event](/automations/events) can start, steer and end automation runs, and an event with a new email address creates the contact. The new `events` scopes cover these endpoints.
 
 #### Changes
 
@@ -24,6 +26,7 @@ The AhaSend changelog lists product releases, API changes and fixes by month, wi
 - **A campaign's `updated_at` changes when its design, lists or segments change.** Before, it changed only with the campaign's own settings, such as its name, subject or sender.
 - **A campaign's unsubscribe pages show the campaign's sender name instead of your account name.**
 - **The dashboard refuses reserved names for contact fields and limits their number.** A new [contact field](/campaigns/contacts-and-lists#custom-fields) cannot take a reserved key, such as `status`, `events` or `unsubscribe_url`, and a new or renamed field cannot have a built-in field as its label, such as `Status`. An account can have a limited number of contact fields. Fields that you already have keep their keys.
+- **Deletes and domain moves are refused while an automation uses the item.** A list, segment, campaign, campaign template, transactional template, domain or contact field that an [automation uses](/automations#what-automations-protect) cannot be deleted, and the message names the automations. A domain that an automation sends email from cannot move to a sub-account.
 
 #### Improvements
 

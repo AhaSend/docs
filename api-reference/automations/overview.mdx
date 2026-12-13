@@ -1,0 +1,221 @@
+---
+title: "Automations API Overview"
+sidebarTitle: "Introduction"
+description: "Manage AhaSend automations through the API: write a definition, publish and control it, start test runs, preview and simulate it, and read runs and numbers."
+icon: "diagram-project"
+---
+
+import AutomationsBeta from "/snippets/automations-beta.mdx";
+
+<AutomationsBeta />
+
+The AhaSend Automations API creates, changes, publishes and controls automations, starts and steers test runs, previews and simulates a definition, and reads the runs and the numbers of each step. This page explains the definition of an automation, drafts and their problems, revisions, publishing, states, test runs, previews and simulations, statistics, runs and the rules that apply to all automation operations. How automations work is on [Automations](/automations).
+
+## Prerequisites
+
+- Automations are switched on for your account. See [The automations switch](/automations#the-automations-switch).
+- An API key with the `automations` scopes that the operation needs, and `contacts:read` for the reads of runs, test runs, previews and simulations. See [Scopes](#scopes).
+
+## The definition
+
+A definition holds the triggers, the entry rule, the exit rules and the steps of an automation version:
+
+```json
+{
+  "schema_version": 1,
+  "triggers": [
+    {
+      "type": "event",
+      "event": "order.created",
+      "filter": {
+        "match": "all",
+        "conditions": [
+          { "field": "event.data.total", "op": "greater", "value": 100 }
+        ]
+      }
+    },
+    { "type": "list", "list_id": "6f1c2a52-8f2e-4d8e-9a3b-1c2d3e4f5a6b", "on": "subscribed" }
+  ],
+  "entry": { "mode": "once", "key": "trigger.data.order_id" },
+  "exit_on": [
+    { "type": "event", "event": "order.cancelled" }
+  ],
+  "start": "welcome",
+  "steps": [
+    {
+      "id": "welcome",
+      "type": "send_email",
+      "config": {
+        "template_id": "9a2e7c41-0b3d-4f5e-8a6b-7c8d9e0f1a2b",
+        "domain_id": "14b3c2d1-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "from": "hello",
+        "from_name": "Shop"
+      },
+      "next": { "default": "wait_paid" }
+    },
+    {
+      "id": "wait_paid",
+      "type": "wait_for_event",
+      "config": {
+        "event": "order.paid",
+        "timeout": "3d",
+        "filter": {
+          "match": "all",
+          "conditions": [
+            { "field": "event.data.order_id", "op": "equal", "value": { "path": "trigger.data.order_id" } }
+          ]
+        }
+      },
+      "next": { "received": "thanks", "timeout": "remind" }
+    },
+    {
+      "id": "thanks",
+      "type": "update_contact",
+      "config": {
+        "fields": {
+          "attributes.last_order": { "path": "trigger.data.order_id" }
+        }
+      }
+    },
+    {
+      "id": "remind",
+      "type": "send_email",
+      "config": {
+        "template_id": "2c4e6a8b-1d3f-4a5b-9c7d-8e0f1a2b3c4d",
+        "domain_id": "14b3c2d1-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "from": "hello",
+        "from_name": "Shop"
+      }
+    }
+  ]
+}
+```
+
+- `schema_version` is `1`.
+- `triggers` start runs. Any one of them starts a run at the step that `start` names.
+- `entry` is the entry rule, and `exit_on` holds the exit rules.
+- Each step has an `id`, a `type`, its `config` and, in `next`, the next step of each of its exits. Steps cannot form a loop. A step can also have a `name` and a `description`, which change nothing that a run does.
+- A step ID is 1 to 64 characters of `a-z`, `0-9`, `_` and `-`, unique in the definition. The same ID in a later version is the same step, so its runs and numbers go on.
+- A value of a condition in a wait filter, and a value of an update contact step, can be `{"path": "<run data path>"}`: the value at that path in the run data.
+
+[Triggers and steps](/automations/triggers-and-steps) explains each trigger, the entry rule, the exit rules, the [step types](/automations/triggers-and-steps#step-types) with their exits and how a run ends, and the conditions. The run data that conditions and emails read is `trigger` and `events.<step_id>`, as [Run data](/automations/triggers-and-steps#run-data) lists it. The sizes and counts of a definition are on [Limits](/automations#limits).
+
+## Faults and problems
+
+A definition with a fault of structure is refused with `400`, and the message names each fault by its path, such as `steps[2].next.timeout`. The faults of structure are:
+
+- A key that its object does not have, or a value of a JSON type that its key never takes.
+- A group of conditions nested deeper than one level.
+- A `schema_version`, or a `type` of a trigger, an exit rule or a step, that is missing or unknown.
+- An exit that the step's type does not have.
+- A step `id` that is not valid or is used twice, or a `start` or a `next` that names no step.
+- A loop.
+- A definition over its size, more steps, triggers or exit rules than allowed, or a step name or description over its length.
+
+Any other definition is saved as a draft, an unfinished one too. The automation's `problems` lists what the draft lacks, and what it holds that a publish refuses, each with its `path` and `message`, such as `steps[0].config.template_id` and `is required`. It lists at most 1,000 problems, the first that the checks find, and `problems_total` counts them all. Create Automation, Update Automation and Get Automation give `problems`; every other answer gives `null`.
+
+Publish Automation, Test Automation and Simulate Automation refuse a definition with any problem. Preview Automation reads only the triggers and the entry rule, so a problem of a step, of `start` or of an exit rule does not stop a preview. A `400` that refuses a definition names its faults or problems in its message, up to the same number as `problems` lists, and ends with how many it left out, such as `; and 1200 more`.
+
+## Revisions
+
+`revision` is `1` for a new automation, and each Update Automation that succeeds raises it by one. A publish leaves it as it is.
+
+Send the revision that you read in the `If-Match` header of Update Automation and Publish Automation, such as `"3"` or `3`. When the automation has another revision, because a save came after your read, the request answers `412` and changes nothing: read the automation again, and make the change on its current revision. Leave the header out, or send `*`, to check no revision. Any other value, such as a list or a weak tag (`W/"3"`), answers `400`.
+
+## Drafts and publishing
+
+Update Automation changes the fields that the request names: the name, the time zone, the type until the first publish and the draft. A `definition` replaces the draft, or makes one when the automation has none. The name and the time zone apply at once, also to live runs; the draft goes live with a publish.
+
+Publish Automation makes the draft the published version, and the version that it replaces becomes `retired`, with its live runs finishing on it. The first publish makes the automation `active`; a later publish changes the version and not the state. Publish also checks that each list, segment, template and domain that the draft names is one of your account's, that each sender domain is verified and not paused, and that no segment has failed.
+
+- A transactional automation, and a marketing automation with no email step, is published in the request, with `200`.
+- A marketing automation with an email step answers `202`. The draft is `validating` while each email gets an automated content check, and the published version stays in use. When every email passes, the draft is published. When one does not, the draft is a `draft` again, and its `check_note` names the step and says what to do.
+
+An Update Automation while the draft is `validating` makes it a `draft` again and ends that publish.
+
+## States
+
+| Operation | From | To |
+|---|---|---|
+| Pause Automation | `active`, `stopped` | `paused` |
+| Resume Automation | `paused`, `stopped` | `active` |
+| Stop Automation | `active`, `paused` | `stopped` |
+
+[States](/automations#states) explains what each state does to new runs and live runs; `stopped` is **Closed** in the dashboard. After a resume, the runs that the pause held go on, spread over time. Cancel Automation Runs ends every live run, test runs included, as `cancelled`. It answers `202`, the runs end shortly after, and the state does not change.
+
+## Versions and deletes
+
+List Automations returns the automations newest first, each with its published version and its draft, without their `definition`; Get Automation returns the definitions. List Automation Versions returns the versions newest first: the draft, the published version and the retired versions. A version is `draft`, `validating`, `published` or `retired`.
+
+Delete Automation deletes an automation that has no live runs, test runs included; cancel the runs, or wait for them to end, first. A publish whose content checks still run ends with the delete. [What automations protect](/automations#what-automations-protect) lists what an automation keeps from being deleted.
+
+## Test runs
+
+Test Automation starts a test run of the `draft` or the `published` version for one contact. Name the contact with exactly one of `contact_id`, `email` and `external_id`. `trigger_position` picks the trigger, the first one by default, and `data` is the event's data for an event trigger; the trigger's filter does not apply. With `sandbox`, the emails of the run are [sandbox](/send-api/sandbox) messages, which are not delivered. The answer is `201` with the run. A test of the draft runs on a copy of it, so a later Update Automation does not change the run.
+
+A test run has a clock of its own: `clock_at` is the time on it, and `clock_wake_at` is the time at which its wait ends. The clock moves only with these operations:
+
+- Skip Automation Run Wait moves the clock to the end of the run's wait: a `delay` step leaves, and a `wait_for_event` step leaves by `timeout`.
+- Send Automation Run Event gives a run at a `wait_for_event` step its event, with `data`, and the run goes on by `received`. The event is for this run alone: it is not stored, and it starts, wakes or ends no other run. Data that does not pass the step's filter answers `400`.
+
+Both take the `step_id` of the step that the run waits in, so that a request that is sent again after the run moved on changes nothing. Cancel Automation Run ends one live run as `cancelled`.
+
+[Testing](/automations/testing) explains what a test run does and what it counts. A test of a marketing draft that would take your account over its daily test emails answers `429`; see [Test sends](/campaigns/test-and-send#test-sends).
+
+## Preview and simulation
+
+Preview Automation counts, for each trigger of a definition, the stored events of a window that the trigger matches, and the runs that the entry rule would have started from them. The window runs from `from_time` to `to_time`, both included ([Limits](/automations#limits)). Preview Automation and Get Automation Statistics read each count for at most 15 seconds; a count that is not read in time is `null`. The definition is not saved. A fault of structure, or a problem of its type, its time zone, its triggers or its entry rule, refuses it.
+
+Simulate Automation runs a definition for one contact without acting: it stores no run, sends no email and changes no contact or list. The run starts from a stored event of the contact that `event_id` names, or from an event given with `trigger_position` and `data`. The answer gives the `status` and `reason` of the run, each step that it visited, and the run data at the end. The contact's events are read for at most 15 seconds; a read that does not finish in time answers `503`.
+
+## Statistics
+
+Get Automation Statistics returns the numbers of each step, of the runs that are not test runs: the runs that entered the step, the live runs in it now (`in_step`), the visits by exit and outcome, and for a `send_email` step the email counts. A number that is not read in time is `null`, as [Preview and simulation](#preview-and-simulation) says.
+
+Without a window, the visit counts cover the step visits that are kept, and the email counts reach back to the first email of the step ([Limits](/automations#limits)). With `from_time` and `to_time`, either of which may be left out, each number but `in_step` counts what happened in the window. The email counts are kept by the hour in UTC, so a window counts the whole hours of `from_time` and `to_time`.
+
+## Runs
+
+List Automation Runs returns the runs of an automation, test runs included, newest first, in one `status` when the request names one. Get Automation Run returns one run with its step visits, and List a Contact's Automation Runs returns the runs of one contact in every automation. [Run statuses](/automations/reports#run-statuses) explains each status. `reason` says why a run ended, and is `null` for a live run and a completed run. `test` marks a test run, and `sandbox` a test run whose emails go to the sandbox.
+
+Runs are kept for a limited time after they end ([Limits](/automations#limits)).
+
+List operations return pages. Send `pagination.next_cursor` as `after` for the next page, or `pagination.previous_cursor` as `before` for the previous page; you cannot send both.
+
+## Conflicts
+
+These requests answer `409` and change nothing:
+
+| Operation | Cause | What to do |
+|-----------|-------|------------|
+| Create Automation | The account has as many automations as it can have ([Limits](/automations#limits)). | Delete an automation, then retry. |
+| Create, Update, Delete, Publish, Pause, Resume and Stop Automation, Cancel Automation Runs | The automation is being written: `The automation is being changed. Try again in a moment.` | Retry later. |
+| Publish Automation, Test Automation | The automation has no draft: `The automation has no draft. Save a draft first.` | Save a draft with Update Automation. |
+| Pause, Resume and Stop Automation | The state does not allow the change, such as `Only an active or stopped automation can be paused. This automation's state is draft.` | Read the automation, and choose an action of its state. |
+| Delete Automation | The automation has live runs: `An automation with live runs cannot be deleted. Cancel its runs, or wait for them to end, first.` | Cancel the runs, or wait for them to end. |
+| Test Automation | The automation has no published version: `The automation has no published version. Publish it, or test its draft.` | Publish it, or test the draft. |
+| Test Automation | The run could not start for the contact, for example because the run key from `data` is too long: `The test run could not start for this contact.` | Check the contact and the `data`. |
+| Cancel Automation Run | The run has ended: `The run has ended already.` | Nothing to do. |
+| Skip Automation Run Wait, Send Automation Run Event | The run is not a test run, is not `active` or is not at `step_id`; it does not wait on its clock, or its step is not a `wait_for_event` step or has received its event. | Read the run, and send the `step_id` of its step. |
+
+A request with the same `Idempotency-Key` that is still in progress also answers `409`, with `Idempotent-Replayed: false` and a `Retry-After` header. Do not use the `message` to tell the cases apart.
+
+## Scopes
+
+| Scope | Operations |
+|-------|------------|
+| `automations:read` | List Automations, Get Automation, List Automation Versions, Get Automation Statistics; with `contacts:read`: Preview Automation, Simulate Automation, List Automation Runs, Get Automation Run, List a Contact's Automation Runs |
+| `automations:write` | Create Automation, Update Automation, Publish Automation, Pause Automation, Resume Automation, Stop Automation, Cancel Automation Runs, Cancel Automation Run, Skip Automation Run Wait, Send Automation Run Event; with `contacts:read`: Test Automation |
+| `automations:delete` | Delete Automation |
+
+Runs, test runs, previews and simulations read the data of the contacts' events, so they need `contacts:read` as well. See [Permission scopes](/api-reference/scopes#automations).
+
+## Idempotency
+
+Create Automation and Test Automation accept an `Idempotency-Key` header. A `2xx` answer is stored, so a retry with the same key creates no second automation and starts no second test run. Unlike most operations, a `4xx` answer is not stored: it releases the key, so a retry with the same key runs again, for example after you delete an automation. A request with the same key that is still in progress answers `409` with `Idempotent-Replayed: false` and a `Retry-After` header; retry with the same key after that delay. See [Idempotency](/api-reference/idempotency).
+
+## Related guides
+
+- [Automations overview](/automations), [Triggers and steps](/automations/triggers-and-steps), [Testing](/automations/testing), [Reports and runs](/automations/reports).
+- [Events API overview](/api-reference/events/overview), [Contacts API overview](/api-reference/contacts/overview), [Segments API overview](/api-reference/segments/overview).
+- [API authentication](/api-reference/authentication), [Permission scopes](/api-reference/scopes), [Idempotency](/api-reference/idempotency), [API errors](/api-reference/errors), [API rate limits](/api-reference/rate-limits).
