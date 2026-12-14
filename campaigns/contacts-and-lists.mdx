@@ -37,9 +37,11 @@ Import into a list when the file is a list, for example your newsletter subscrib
 |---|---|
 | Enabled | A normal contact. Campaigns reach it, on the lists where it is subscribed and through segments. |
 | Disabled | Campaigns skip it on every list and segment, and its memberships stay as they are. AhaSend disables a contact when a campaign to it hard-bounces; you can also set it. |
-| Blocked | You blocked the contact. Campaigns skip it on every list and segment. |
+| Blocked | You blocked the contact, or email validation found its address invalid. Campaigns skip it on every list and segment. |
 
 You set the status when you add a contact, or with a `status` column in a CSV import of new contacts. To change the status of an existing contact, use [Update Contact](/api-reference/contacts/update-contact).
+
+A contact that email validation blocked has a status reason that starts with `Validation failed:`, followed by the reason. To tell these contacts from the ones you blocked yourself, filter [List Contacts](/api-reference/contacts/get-contacts) on `status=blocked` and read `status_reason`.
 
 Next to the status, a contact can be **unsubscribed from everything**. That is the account-wide opt-out: campaigns skip the contact on every list and segment, and its memberships stay as they are. A recipient who unsubscribes from a campaign sent through a segment is unsubscribed from everything.
 
