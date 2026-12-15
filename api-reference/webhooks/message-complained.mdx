@@ -6,7 +6,9 @@ description: "The message.complained webhook fires when a mailbox provider repor
 ---
 
 
-AhaSend sends this event when the recipient's mailbox provider reports your campaign email as spam through its feedback loop. This event is sent for campaign email only. A spam complaint about a transactional email suppresses the address and sends [`suppression.created`](/api-reference/webhooks/suppression-created).
+AhaSend sends this event when the recipient's mailbox provider reports your campaign email as spam through its feedback loop. This event is sent for campaign email only: email that a [campaign](/campaigns) in AhaSend sends.
+
+An email that you send yourself through the API or SMTP is not campaign email, also when it is a newsletter from a domain set to marketing. A spam complaint about such an email suppresses the address and sends [`suppression.created`](/api-reference/webhooks/suppression-created) with the reason `FBL Complaint Report`. See [spam complaints](/api-reference/webhooks/suppression-created#spam-complaints).
 
 `data.complaint.feedback_type` is the feedback type of the report, `abuse` or `fraud`. `data.complaint.reporter` is the mailbox provider that reported the complaint, such as `yahoo`, `microsoft`, `comcast` or `telenet`. A report from the Validity Universal Feedback Loop, which sends the reports of many mailbox providers, carries the name of its mailbox provider, or `validity` when it names none. AhaSend can add feedback loops at any time, so keep a fallback for a value you do not know. `data.campaign_id`, `data.list_id` and `data.segment_id` say which campaign sent the email and how it reached the recipient.
 
