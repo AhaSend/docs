@@ -23,7 +23,7 @@ Available on Free, Pro and Max. See [plans and features](/facts#plans-and-featur
 | `message.clicked` | `on_clicked` | A tracked link is requested | [Reference](/api-reference/webhooks/message-clicked) |
 | `message.unsubscribed` | `on_unsubscribed` | A recipient unsubscribes from a campaign email | [Reference](/api-reference/webhooks/message-unsubscribed) |
 | `message.complained` | `on_complained` | A campaign email is reported as spam | [Reference](/api-reference/webhooks/message-complained) |
-| `suppression.created` | `on_suppression_created` | A suppression is created or gets a new reason | [Reference](/api-reference/webhooks/suppression-created) |
+| `suppression.created` | `on_suppression_created` | A suppression is created or gets a new reason, for example after a bounce or a spam complaint | [Reference](/api-reference/webhooks/suppression-created) |
 | `suppression.deleted` | `on_suppression_deleted` | A suppression is deleted | [Reference](/api-reference/webhooks/suppression-deleted) |
 | `domain.dns_error` | `on_dns_error` | A sending domain has a DNS error | [Reference](/api-reference/webhooks/domain-dns_error) |
 | `domain.sending_type_changed` | `on_sending_type_changed` | A domain's sending type changes between `transactional` and `marketing` | [Reference](/api-reference/webhooks/domain-sending_type_changed) |
@@ -51,6 +51,8 @@ Events contain `type`, `webhook_id`, `timestamp`, and an event-specific `data` o
 ## Message events
 
 Transactional and campaign messages send the same message events with the same payload. The events of a campaign message also carry `campaign_id`, `list_id` and `segment_id`. `message.unsubscribed` and `message.complained` are sent for campaign email only.
+
+A campaign message is an email that a [campaign](/campaigns) in AhaSend sends. Every email that you send yourself through the API or SMTP is a transactional message here, also a newsletter from a domain set to marketing. A [spam complaint](/api-reference/webhooks/suppression-created#spam-complaints) about such an email, or an unsubscribe through its AhaSend unsubscribe link, sends [`suppression.created`](/api-reference/webhooks/suppression-created).
 
 `data.id` is the message's ID, the same for every event of the message. [Get Message](/api-reference/messages/get-message) takes it, and for a message sent through the API it is the `id` that the send returned. For a campaign message, `data.id` only groups the events of that message, because the API does not return campaign messages.
 
