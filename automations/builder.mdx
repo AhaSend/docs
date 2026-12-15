@@ -11,6 +11,17 @@ import AutomationsBeta from "/snippets/automations-beta.mdx";
 
 The automation builder in the AhaSend dashboard draws an automation as a flow of steps. This page explains the list of automations, the canvas, how to add, move, join and delete steps, the panels, the problems list, saving, publishing and the email editor. What an email step sends is on [Emails in automations](/automations/emails).
 
+The video shows the whole task for a transactional automation that sends an order confirmation: it creates the automation, adds the trigger and a **Send email** step, and publishes the first version.
+
+<Frame>
+  <video data-docs-media="walkthrough" controls playsInline preload="none" crossOrigin="anonymous" className="block dark:hidden w-full aspect-video" src="https://docs-media.ahasend.com/automations/builder/walkthrough.light.b18d7bc5.mp4" poster="https://docs-media.ahasend.com/automations/builder/walkthrough.light.b18d7bc5.jpg">
+    <track kind="captions" srcLang="en" label="English" default src="https://docs-media.ahasend.com/automations/builder/walkthrough.light.b18d7bc5.vtt" />
+  </video>
+  <video data-docs-media="walkthrough" controls playsInline preload="none" crossOrigin="anonymous" className="hidden dark:block w-full aspect-video" src="https://docs-media.ahasend.com/automations/builder/walkthrough.dark.f262160b.mp4" poster="https://docs-media.ahasend.com/automations/builder/walkthrough.dark.f262160b.jpg">
+    <track kind="captions" srcLang="en" label="English" default src="https://docs-media.ahasend.com/automations/builder/walkthrough.dark.f262160b.vtt" />
+  </video>
+</Frame>
+
 ## The list of automations
 
 **Marketing → Automations** lists your automations with their **Type**, **State** and **Live runs**: the runs that are active or paused now, without test runs. Click the name of an automation to open its [report page](/automations/reports), or **Edit** to open its builder. The menu of each row has **Duplicate** and **Delete**.
@@ -22,6 +33,11 @@ The automation builder in the AhaSend dashboard draws an automation as a flow of
 ## The canvas
 
 The builder shows the draft or the live version. The switch at the top, **Draft** and the live version with its number, such as **Live · v1**, changes between them. You can change only the draft.
+
+<Frame>
+  <img loading="lazy" className="block dark:hidden" src="https://docs-media.ahasend.com/automations/builder/flow/canvas.light.0d30d012.png" alt="The builder with the draft of the automation Order follow-up: the step types on the left, the trigger order.created at the top, and the steps below it, with the paths Received and Timed out, and Yes and No" />
+  <img loading="lazy" className="hidden dark:block" src="https://docs-media.ahasend.com/automations/builder/flow/canvas.dark.a5e38295.png" alt="The builder with the draft of the automation Order follow-up: the step types on the left, the trigger order.created at the top, and the steps below it, with the paths Received and Timed out, and Yes and No" />
+</Frame>
 
 - **Steps**, on the left, lists the step types in the groups **Email**, **Wait**, **Logic**, **Contact** and **Exit**. [Triggers and steps](/automations/triggers-and-steps#step-types) explains each type.
 - The trigger cards are at the top. **Add trigger** adds another one.
@@ -39,6 +55,11 @@ In a window narrower than 1,024 px, the list of step types is hidden, and a pane
 - **Move**: drag a step onto a "+", or pick its new place in **Move to** in its panel. A step with several exits moves with the steps that only it reaches. A moved step keeps its ID and its numbers.
 - **Delete**: click **Delete step** in the panel of the step. When the step has one exit, the line closes where the step was. When its exits lead to different steps, the builder asks which path to keep, and also offers **Delete every path**.
 - **Join**: click an **End** mark and choose **Connect to a step** to continue the path at another step. **Disconnect**, in the menu of a path that joins another step, ends the path again.
+
+<Frame>
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="block dark:hidden w-full aspect-video" src="https://docs-media.ahasend.com/automations/builder/add-step.light.aa89085b.mp4" poster="https://docs-media.ahasend.com/automations/builder/add-step.light.aa89085b.jpg" />
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="hidden dark:block w-full aspect-video" src="https://docs-media.ahasend.com/automations/builder/add-step.dark.8636cb7f.mp4" poster="https://docs-media.ahasend.com/automations/builder/add-step.dark.8636cb7f.jpg" />
+</Frame>
 
 The builder gives each step an ID, such as `email_1` or `wait_2`, and never changes it. The panel of the step shows its ID. Undo and redo cover all changes to the flow while the page is open.
 
