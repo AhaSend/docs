@@ -11,6 +11,17 @@ import AutomationsBeta from "/snippets/automations-beta.mdx";
 
 An AhaSend automation runs for one contact at a time. This page explains what starts a run, which contacts enter, what ends a run early, what each step type does, how conditions work and the data that a run keeps. The JSON form of these parts is on the [Automations API overview](/api-reference/automations/overview).
 
+The video builds an automation that thanks a contact for a large order once the order is paid. It uses a trigger with a filter, the entry rule with a run key, and a wait for an event with its two paths.
+
+<Frame>
+  <video data-docs-media="walkthrough" controls playsInline preload="none" crossOrigin="anonymous" className="block dark:hidden w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.light.ca8af556.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.light.ca8af556.jpg">
+    <track kind="captions" srcLang="en" label="English" default src="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.light.ca8af556.vtt" />
+  </video>
+  <video data-docs-media="walkthrough" controls playsInline preload="none" crossOrigin="anonymous" className="hidden dark:block w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.dark.32552d2e.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.dark.32552d2e.jpg">
+    <track kind="captions" srcLang="en" label="English" default src="https://docs-media.ahasend.com/automations/triggers-and-steps/walkthrough.dark.32552d2e.vtt" />
+  </video>
+</Frame>
+
 ## Triggers
 
 A trigger starts a run for a contact. An automation has one or more triggers ([Limits](/automations#limits)). When an event matches several triggers, the first trigger in the list starts the run.
@@ -21,6 +32,13 @@ A trigger starts a run for a contact. An automation has one or more triggers ([L
 | List | `list` | The contact's membership of a list changes: `subscribed` when the contact gets a confirmed membership, as a new membership or by a confirmation; `unsubscribed` when the membership becomes unsubscribed; `removed` when the contact is removed from the list. |
 | Segment | `segment` | The contact enters the segment (`entered`) or leaves it (`exited`). |
 | Contact | `contact` | A new contact is created. |
+
+In the builder, the panel of a trigger has an [entry preview](/automations/testing#entry-preview). Here, a filter on the total of the order lowers the number of events that match:
+
+<Frame>
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="block dark:hidden w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/filter.light.87942de1.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/filter.light.87942de1.jpg" />
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="hidden dark:block w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/filter.dark.c88576ba.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/filter.dark.c88576ba.jpg" />
+</Frame>
 
 Only changes after the publish start runs. Contacts who matched a trigger before the publish do not enter.
 
@@ -44,6 +62,13 @@ The run key comes from `trigger.event_id`, for one run per event, or from a path
 
 An exit rule ends the contact's live runs of the automation as `exited`. It is an event, such as `order.cancelled`, or the contact entering or leaving a segment. A marketing automation also ends a run when the contact's consent changes, as [Who gets a marketing email](/automations/emails#who-gets-a-marketing-email) explains.
 
+In the builder, the exit rules are under **Settings**, below the entry rule:
+
+<Frame>
+  <img loading="lazy" className="block dark:hidden" src="https://docs-media.ahasend.com/automations/triggers-and-steps/settings/rules.light.8c2a1d55.png" alt="The Settings panel in the builder: A contact can enter is Every time, the run key is trigger.data.order_id, and an exit rule ends a run at the event order.cancelled" />
+  <img loading="lazy" className="hidden dark:block" src="https://docs-media.ahasend.com/automations/triggers-and-steps/settings/rules.dark.18cc6347.png" alt="The Settings panel in the builder: A contact can enter is Every time, the run key is trigger.data.order_id, and an exit rule ends a run at the event order.cancelled" />
+</Frame>
+
 ## Step types
 
 Each step leaves by one of its exits, and each exit leads to the next step. An exit with no next step ends the run as `completed`.
@@ -65,13 +90,30 @@ The [limits](/automations#limits) give the number of steps, the times of delays 
 
 A condition step checks its conditions once, when the run reaches it. A later change of the contact does not change the path that the run took.
 
+<Frame>
+  <img loading="lazy" className="block dark:hidden" src="https://docs-media.ahasend.com/automations/triggers-and-steps/condition/panel.light.8780ee26.png" alt="The condition step Ships to the Netherlands? in the builder: its panel has the condition that trigger.data.country is NL, and its card has the paths Yes and No" />
+  <img loading="lazy" className="hidden dark:block" src="https://docs-media.ahasend.com/automations/triggers-and-steps/condition/panel.dark.eadbb8b8.png" alt="The condition step Ships to the Netherlands? in the builder: its panel has the condition that trigger.data.country is NL, and its card has the paths Yes and No" />
+</Frame>
+
 ### Wait for event
 
 A wait for an event takes only an event that comes after the run reached the step and that passes the step's filter. The filter can compare the event's data with the run data: for example, it can take only the `order.paid` event whose `order_id` is the `order_id` of the event that started the run. The event that the step received goes into the run data.
 
+In the builder, the **\{ \}** button of a condition in the filter compares with a value of the run instead of a fixed value:
+
+<Frame>
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="block dark:hidden w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/wait.light.ae7b4598.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/wait.light.ae7b4598.jpg" />
+  <video data-docs-media="loop" muted loop playsInline preload="none" className="hidden dark:block w-full aspect-video" src="https://docs-media.ahasend.com/automations/triggers-and-steps/wait.dark.3a0f5f5f.mp4" poster="https://docs-media.ahasend.com/automations/triggers-and-steps/wait.dark.3a0f5f5f.jpg" />
+</Frame>
+
 ### Update contact
 
 An update contact step writes the first name, the last name or a contact field of the contact. Each field gets a value that you write, a value from the run data or no value. The change sends [contact webhook events](/api-reference/webhooks#contact-events) with the origin `system`, and segments follow it.
+
+<Frame>
+  <img loading="lazy" className="block dark:hidden" src="https://docs-media.ahasend.com/automations/triggers-and-steps/update/panel.light.bebd0a3f.png" alt="The Update contact step in the builder, which sets the contact field Country from trigger.data.country of the run" />
+  <img loading="lazy" className="hidden dark:block" src="https://docs-media.ahasend.com/automations/triggers-and-steps/update/panel.dark.e78ad6fa.png" alt="The Update contact step in the builder, which sets the contact field Country from trigger.data.country of the run" />
+</Frame>
 
 ### Add to list and remove from list
 
