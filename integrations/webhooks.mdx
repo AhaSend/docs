@@ -114,9 +114,18 @@ Reception → Delivered → [Opened] → [Clicked]
     Reception → Suppressed
     ```
 
-    No delivery attempt is made because the recipient is on your suppression list from previous failures.
+    No delivery attempt is made because the recipient is on your suppression list, after an earlier bounce, failure, unsubscribe or spam complaint.
   </Accordion>
 </AccordionGroup>
+
+### Spam complaints
+
+A spam complaint is never reported as a bounce. The event that reports it depends on how the email was sent:
+
+| Email | Event | How to read it |
+|---|---|---|
+| Sent through the API or SMTP, also a newsletter from a marketing domain | [`suppression.created`](/api-reference/webhooks/suppression-created#spam-complaints) | `data.reason` is `FBL Complaint Report`. The address is in `data.recipient`. |
+| Sent by a [campaign](/campaigns) in AhaSend | [`message.complained`](/api-reference/webhooks/message-complained) and [`contact.complained`](/api-reference/webhooks/contact-complained) | `data.complaint` holds the report, and `data.campaign_id` the campaign. |
 
 <a id="creating-webhooks" />
 
