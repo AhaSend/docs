@@ -11,11 +11,13 @@ AhaSend sends this event when a suppression is created for an email address, or 
 **Why suppressions are created**:
 - A hard bounce from the email address (`origin: system`)
 - A message to the address that fails with temporary errors on several delivery attempts until it expires (`origin: system`)
-- The recipient reports a transactional email as spam (reason `FBL Complaint Report`, `origin: recipient`)
+- The recipient reports a transactional email as spam (reason `FBL Complaint Report`, `origin: recipient`). See [spam complaints](#spam-complaints).
 - The recipient unsubscribes through the unsubscribe link of a transactional email (reason `Unsubscribed`, `origin: recipient`)
 - You create a suppression through the API (`origin: api`). A request without a domain creates a suppression on each domain of your account, and sends one event for each.
 
 A bounce or an expired message does not suppress the address when the receiving server rejected the message for policy reasons (for example a blocklist or a spam filter), when the failure was on AhaSend's side, or, for transactional email, when a later message to the address was delivered.
+
+On this page, transactional email is every email that you send yourself through the API or SMTP. That includes a newsletter that you send from your own tool, also from a domain set to marketing. Campaign email is email that a [campaign](/campaigns) in AhaSend sends.
 
 An unsubscribe from a campaign email or a spam complaint about one creates no suppression. It sends [contact events](/api-reference/webhooks#contact-events) instead.
 
@@ -32,6 +34,21 @@ An unsubscribe from a campaign email or a spam complaint about one creates no su
 **Setting**: `on_suppression_created` (Suppression Created in the dashboard).
 
 **When it's sent**: When a new suppression is added to your account, or when an existing suppression gets a new reason, for example when a recipient unsubscribes after a bounce.
+
+## Spam complaints
+
+This event is how you learn about a spam complaint about an email that you sent through the API or SMTP. [`message.complained`](/api-reference/webhooks/message-complained) is not sent for that email, and `message.bounced` never reports a complaint.
+
+1. Turn on `on_suppression_created` for your webhook. If the webhook has an [origin filter](/api-reference/webhooks#origin), keep `recipient` in it.
+2. Treat the event as a spam complaint when `data.reason` is exactly `FBL Complaint Report`.
+3. Read the address from `data.recipient` and the sending domain from `data.sending_domain`.
+
+What the event does not tell you:
+
+- **Which email**: The event has no message ID. It says that the address is suppressed for the sending domain, not which email the recipient reported.
+- **Every report**: A second complaint from the same address about the same sending domain sends no event, because the suppression is already there.
+
+AhaSend stops sending to the address from that domain. A later email to it is not delivered and sends [`message.suppressed`](/api-reference/webhooks/message-suppressed).
 
 ## Related guides
 
