@@ -8,7 +8,9 @@ description: "The message.bounced webhook fires when a recipient server permanen
 
 AhaSend sends this event when a message reaches a bounced outcome. This includes an immediate permanent SMTP rejection or an out-of-band delivery status notification received after the message was accepted.
 
-A direct SMTP rejection normally includes `data.delivery_attempt`. An out-of-band bounce does not describe one SMTP attempt, so the object is omitted in that case.
+In both cases `data` describes the message that bounced: `data.id` is the ID of the message you sent, not of the bounce notification.
+
+`data.delivery_attempt` normally gives the reason. For a direct SMTP rejection it is the server's response, and for an out-of-band bounce it is the result stated in the notification, without a `command`.
 
 **When it's sent**: When a recipient server permanently rejects the message or AhaSend receives a later bounce notification.
 
