@@ -65,6 +65,7 @@ The modules use the [Management API](/api-reference) to set themselves up in you
 | | `smtp-credentials:delete:all` | **Disconnect Email Marketing** |
 | Test copies | `smtp-credentials:write:all` | **Turn on for test copies** |
 | Test inbox | `api-keys:write` | **Turn on the test inbox**, and a change of **IP Allow List** |
+| | `messages:read:all` | **Turn on the test inbox**, to give the new key this scope |
 | | `api-keys:delete` | **Turn off the test inbox** |
 
 The route and SMTP credential scopes also work for one domain, such as `routes:write:{domain}` for your inbound domain. Copy the key's secret right away, together with your account ID. See [API authentication](/api-reference/authentication).
@@ -330,7 +331,7 @@ A copy that was neutralized before the credential was set keeps Odoo's own neutr
 
 With the test inbox module, testers read the email of a copy in Odoo itself, without the AhaSend dashboard or a separate tool such as Mailpit. A **Test inbox** app lists the email the copy sent, loaded from AhaSend, and shows each email as its recipient would see it. Nothing is delivered.
 
-**Turn it on.** In the **production** database, in the **Test inbox in Odoo** box below **AhaSend for test databases**, click **Turn on the test inbox**. Odoo creates an API key that may only read messages (`messages:read`), limited to the sending domain when one is set. Copies made from then on take this key with them: the neutralization removes the API key of the settings, but keeps this one.
+**Turn it on.** In the **production** database, in the **Test inbox in Odoo** box below **AhaSend for test databases**, click **Turn on the test inbox**. Odoo creates an API key that may only read messages (`messages:read`), limited to the sending domain when one is set. To give the new key this scope, the API key of the settings needs `messages:read:all`, or `messages:read:{domain}` for each domain that Odoo sends from. Copies made from then on take this key with them: the neutralization removes the API key of the settings, but keeps this one.
 
 <Warning>
   The key can read every email of your sending domain in AhaSend, also the real email of the production database, for as long as AhaSend keeps it. The test inbox only shows sandbox email, but anyone with administrator access to a test copy can take the key and read the other email with it. Fill in **IP Allow List** with the IP addresses or ranges of the servers that run your copies, such as `203.0.113.4` or `198.51.100.0/24`: Odoo gives the key that [IP allow list](/security/ip-allow-lists), so it works nowhere else. Give Odoo a sending domain of its own, so the key only reaches email that Odoo sent.
