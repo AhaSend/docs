@@ -654,6 +654,7 @@
             "group": "AI Development Tools",
             "pages": [
               "guides/bolt-new",
+              "guides/chatgpt",
               "guides/claude",
               "guides/cursor",
               "guides/github-copilot",
