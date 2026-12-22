@@ -1,0 +1,129 @@
+---
+title: "How to Connect ChatGPT to AhaSend with MCP"
+sidebarTitle: "ChatGPT"
+description: "Add the AhaSend MCP server to ChatGPT as a plugin, log in, choose what ChatGPT may do in your account, and test the connection with a first question."
+keywords: ["chatgpt mcp server", "chatgpt ahasend", "chatgpt custom mcp server", "chatgpt send email", "chatgpt email plugin"]
+icon: "robot"
+---
+
+This guide shows how to add the AhaSend MCP server to ChatGPT. After that you can ask ChatGPT, in plain language, why an email failed, how your deliverability is doing, or to prepare a campaign in your AhaSend account.
+
+You do not need to create or copy an API key. You log in with your AhaSend dashboard account and choose what ChatGPT may do.
+
+## Prerequisites
+
+- **An AhaSend user** with a confirmed email address and access to the account you want to connect.
+- **ChatGPT in a web browser.** Custom MCP servers do not work in the ChatGPT mobile app.
+- **A ChatGPT plan that allows custom MCP servers:**
+
+| ChatGPT plan | What you can do |
+|--------------|-----------------|
+| **Business** | Read and change data. Only admins and owners can add the server. |
+| **Enterprise and Edu** | Read and change data. Admins and owners can add the server, and can let chosen members do so. |
+| **Pro** | Read data only. ChatGPT cannot send email or change anything. |
+
+OpenAI decides which plans have this feature and can change it. See [OpenAI's guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) for the current list.
+
+## Step 1: Add the server in ChatGPT
+
+<Steps>
+  <Step title="Open Plugins">
+    In ChatGPT on the web, go to **Plugins**.
+  </Step>
+  <Step title="Add a custom MCP server">
+    Select the plus button, then select **Add custom MCP server**.
+  </Step>
+  <Step title="Enter a name">
+    Enter `AhaSend` as the name. The description is optional, for example "Send email and check deliverability with AhaSend".
+  </Step>
+  <Step title="Enter the server URL">
+    Under **Connection**, enter this URL:
+
+    ```text
+    https://mcp.ahasend.com/mcp
+    ```
+
+    Do not choose **Tunnel**. That option is for servers that are not on the public internet.
+  </Step>
+  <Step title="Choose OAuth">
+    Choose **OAuth** as the authentication. You do not need to enter a client ID, a client secret or an API key.
+  </Step>
+  <Step title="Accept the risk warning">
+    Read the warning and select **I understand and want to continue**. ChatGPT shows this warning for every custom MCP server.
+  </Step>
+  <Step title="Create the plugin">
+    Select **Create as a plugin**, then look through the tools that ChatGPT found.
+  </Step>
+</Steps>
+
+## Step 2: Log in and choose what ChatGPT may do
+
+When ChatGPT asks you to connect, AhaSend opens a page in your browser.
+
+1. Log in with your AhaSend dashboard account.
+2. Choose the **Account** that ChatGPT works on. You can choose a sub-account.
+3. Choose the **Permissions**. **Read-only** is selected when the page opens, and is a good choice for a first test.
+4. Click **Authorize**. You return to ChatGPT.
+
+| Preset | ChatGPT may |
+|--------|-------------|
+| **Read-only** | Look at messages, domains, statistics, templates and settings, and change nothing |
+| **Developer** | Read everything, send email, and manage domains, webhooks, routes, suppressions and templates |
+| **Marketer** | Read everything, and manage templates, contacts, lists, segments, campaigns and automations, including sending campaigns |
+| **Full** | Do everything the MCP server can do |
+
+You can also change single permissions. Under **Advanced options** you can limit ChatGPT to certain domains, or turn on **Sandbox sending only** so that email it sends is not delivered. See [Choose what the agent may do](/mcp-server#choose-what-the-agent-may-do).
+
+## Step 3: Test the connection
+
+Install the plugin if ChatGPT has not done so, and start a new chat. Type `@`, select **AhaSend**, and ask a question that only reads data:
+
+> Which sending domains do I have, and is their DNS set up correctly?
+
+Other questions to try:
+
+- "Which emails bounced in the last 7 days, and why?"
+- "Compare my delivery rate this month with last month."
+- "Create a draft campaign for my newsletter list." This needs the **Marketer** or **Full** preset, and a ChatGPT plan that can change data.
+
+ChatGPT can ask you to confirm an action that changes something. Read what it is about to do before you confirm.
+
+<Note>
+  A campaign is sent only after you say yes to a question that shows the send time, the number of contacts and the subject. If ChatGPT cannot show that question, AhaSend sends nothing and gives you a link to the campaign in the dashboard.
+</Note>
+
+## Share it with your workspace
+
+On Business, Enterprise and Edu, an admin or owner can publish the plugin so that other members can use it. Members only see it after it is published. OpenAI describes the steps in [its guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+## Disconnect ChatGPT
+
+Delete the connection's key on the [API Keys](https://dash.ahasend.com/account/-/developers/api-keys) page. Its label names ChatGPT and the user who connected it. ChatGPT loses access at once.
+
+If you only remove the plugin in ChatGPT, the key stays until the connection ends. That happens after 30 days without use.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="I do not see Add custom MCP server">
+    Your ChatGPT plan or your role does not allow it, or you use the mobile app. Open ChatGPT in a web browser. On Business, ask an admin or owner to add the server. On Enterprise and Edu, an admin can give you permission.
+  </Accordion>
+  <Accordion title="ChatGPT can read data but cannot send or change anything">
+    Check two things. The ChatGPT plan must allow changes, and Pro does not. The AhaSend connection also needs the permission: connect again with another preset, or change the scopes of the connection's key on the API Keys page.
+  </Accordion>
+  <Accordion title="ChatGPT does not use AhaSend in my chat">
+    Type `@` and select **AhaSend** again. The choice applies to one message, so do this for each new question that needs data from your account.
+  </Accordion>
+  <Accordion title="ChatGPT does not show a new AhaSend tool">
+    ChatGPT keeps the list of tools from the moment you added the server. In a workspace, an admin can refresh the list.
+  </Accordion>
+  <Accordion title="ChatGPT asks me to log in again">
+    The connection has ended, for example because its key was deleted or it was not used for 30 days. Log in again and choose the permissions.
+  </Accordion>
+</AccordionGroup>
+
+## Related pages
+
+- [MCP server](/mcp-server): everything the agent can do, the safety rules, and how to connect Claude, Cursor and other tools.
+- [Scopes](/api-reference/scopes): what each permission allows.
+- [Sandbox mode](/send-api/sandbox): test sending without delivering email.
