@@ -470,7 +470,8 @@ All AhaSend webhooks follow the Standard Webhooks payload format:
 
 `message.delivered`, `message.transient_error`, and `message.bounced` can include
 an optional `data.delivery_attempt` object describing the SMTP exchange behind
-the event:
+the event. For an out-of-band bounce, which arrives after the server accepted
+the message, the object gives the result stated in the bounce notification:
 
 - `smtp_code` is always present when the object is present. A value of `0`
   means AhaSend recorded diagnostic text without an SMTP code.
@@ -483,11 +484,12 @@ the event:
 - `classification` is the machine-readable failure category. Treat it as an
   open set and keep a fallback for values your integration does not recognize.
 - `command` is the normalized SMTP command name, such as `RCPT TO` or `DATA`.
+  An out-of-band bounce has none.
 
 Do not require this object. A missing or `null` value is normal for retry
-exhaustion, out-of-band bounces, non-SMTP routing, and attempts with no recorded
-response. In particular, retry exhaustion is reported as `message.failed`,
-which has no specific attempt to report.
+exhaustion, non-SMTP routing, and attempts with no recorded response. In
+particular, retry exhaustion is reported as `message.failed`, which has no
+specific attempt to report.
 
 Test webhooks and sandbox sends use representative diagnostics rather than an
 observed SMTP exchange. A sandbox classification may not agree with its sample
