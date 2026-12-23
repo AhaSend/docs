@@ -173,7 +173,11 @@ Transactional statistics endpoints have very restrictive rate limits (1 request 
 
 ## Sending limits
 
-Hourly sending limits start low for new accounts and grow with account age, plan and sending reputation; support can raise them. These are separate from API request rates and the Free plan's 1,000 included emails per month. See [plans and limits](/facts).
+Hourly sending limits start low for new accounts and grow with account age, plan and sending reputation; support can raise them. Even the starting limit is enough to send the Free plan's 1,000 included emails within one day.
+
+A request that goes over the hourly sending limit is not refused. AhaSend accepts the mail and keeps what is above the limit in the sending queue. Queued mail goes out automatically in the following hours, as capacity comes back. A message that waits for more than 24 hours expires and [fails](/api-reference/webhooks/message-failed).
+
+Hourly sending limits are separate from API request rates and the Free plan's 1,000 included emails per month. See [plans and limits](/facts).
 
 ## Contact support
 
